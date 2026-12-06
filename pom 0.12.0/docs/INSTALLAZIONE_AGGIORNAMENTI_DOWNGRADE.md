@@ -45,4 +45,6 @@ Da PROMETEO: Impostazioni > Backup, ripristino e downgrade > Apri versioni e pac
 Il rollback non è un downgrade del versionCode: è un ripristino del codice precedente confezionato come aggiornamento compatibile. Android normalmente rifiuta un APK con versionCode inferiore sopra una versione più nuova.
 
 ## Contenuto del backup
-Il file `.pmtbackup` contiene note, attività, cronologia chat, memoria ORACLE e preferenze non sensibili. Esclude frase segreta, password, hash e credenziali COSMO. Il backup è versionato e può essere importato da una versione successiva che supporti lo stesso formato.
+Il file `.pmtbackup` contiene note, attività, cronologia chat, memoria ORACLE e preferenze non sensibili. Esclude frase segreta, password, hash, endpoint AI e integrazioni che potrebbero contenere credenziali. Il backup è versionato e include un checksum SHA-256 per rilevare file corrotti o alterati; il checksum non è una firma/autenticazione del mittente. Può essere importato da una versione successiva che supporti lo stesso formato.
+
+Il versionCode viene ricavato dall'orario di compilazione in secondi, così anche le build locali e quelle CI hanno una sequenza crescente. Il pacchetto rollback usa un valore successivo all'APK principale della stessa esecuzione; la successiva build normale viene generata più tardi e avrà un valore maggiore.
