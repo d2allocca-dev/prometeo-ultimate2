@@ -22,7 +22,9 @@ class PlatformStoreBackupTest {
             assertTrue(PlatformStore.importBackup(backup))
             assertEquals("Prometeo Backup Test", PlatformStore.get("assistantName"))
 
-            val corrupted = backup.replace("Prometeo Backup Test", "tampered")
+            val checksumStart = backup.lastIndexOf("CHECKSUM\\t") + 9
+            val changedDigit = if (backup[checksumStart] == '0') '1' else '0'
+            val corrupted = backup.substring(0, checksumStart) + changedDigit + backup.substring(checksumStart + 1)
             assertFalse(PlatformStore.importBackup(corrupted))
         } finally {
             if (previous == null) PlatformStore.remove("assistantName") else PlatformStore.put("assistantName", previous)
