@@ -2,6 +2,7 @@ package it.prometeo.core
 
 import android.content.Context
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import java.util.Base64
 
 object AndroidStoreInit {
@@ -18,8 +19,8 @@ actual object PlatformStore {
 
     private val backupKeys = setOf(
         "initialized", "awakened", "assistantName", "userName", "notes", "tasks", "offline",
-        "aiEndpoint", "chat", "efesto.language", "efesto.voice", "efesto.offline",
-        "oracle.entries", "integration.smarthome", "visual.profile", "visual.background"
+        "chat", "efesto.language", "efesto.voice", "efesto.offline",
+        "oracle.entries", "visual.profile", "visual.background"
     )
 
     actual fun exportBackup(): String {
@@ -32,7 +33,10 @@ actual object PlatformStore {
                 out.append(key).append('\t').append(encoded).append('\n')
             }
         }
-        return out.toString()
+        val body = out.toString()
+        val checksum = MessageDigest.getInstance("SHA-256")
+            .digest(body.toByteArray(StandardCharsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        return body + "CHECKSUM\t" + checksum + "\n"
     }
 
     actual fun searchLexicon(query: String, limit: Int): List<String> {
@@ -45,7 +49,14 @@ actual object PlatformStore {
 
     actual fun importBackup(payload: String): Boolean {
         if (!contextReady || payload.length > 12 * 1024 * 1024) return false
-        val lines = payload.lineSequence().toList()
+        val marker = payload.lastIndexOf("CHECKSUM\t")
+        if (marker < 0) return false
+        val body = payload.substring(0, marker)
+        val expectedChecksum = payload.substring(marker + 9).trim()
+        val actualChecksum = MessageDigest.getInstance("SHA-256")
+            .digest(body.toByteArray(StandardCharsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) return false
+        val lines = body.lineSequence().toList()
         if (lines.firstOrNull() != "PROMETEO_BACKUP_V1") return false
         val decoder = Base64.getUrlDecoder()
         val editor = prefs().edit()
