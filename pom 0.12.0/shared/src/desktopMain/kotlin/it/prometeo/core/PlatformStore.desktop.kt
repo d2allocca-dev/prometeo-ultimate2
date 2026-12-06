@@ -13,7 +13,7 @@ actual object PlatformStore {
     private val backupKeys = setOf(
         "initialized", "awakened", "assistantName", "userName", "notes", "tasks", "offline",
         "chat", "efesto.language", "efesto.voice", "efesto.offline",
-        "oracle.entries", "visual.profile", "visual.background"
+        "oracle.entries", "visual.profile", "visual.background", "visual.mode", "entity.gender"
     )
     actual fun exportBackup(): String {
         val encoder = Base64.getUrlEncoder().withoutPadding()
