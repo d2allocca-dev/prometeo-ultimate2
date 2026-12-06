@@ -33,7 +33,7 @@ class DataManagerActivity : ComponentActivity() {
                         "Backup creato. Note, attività, chat, ORACLE e preferenze sono incluse; credenziali COSMO escluse."
                     }.getOrElse { "Backup non riuscito: ${it.message ?: "errore"}" }
                 }
-                val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                val importBackup = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
                     if (uri == null) status = "Ripristino annullato"
                     else status = runCatching {
                         val payload = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
@@ -47,7 +47,7 @@ class DataManagerActivity : ComponentActivity() {
                         Text("Protezione della memoria", style = MaterialTheme.typography.titleLarge)
                         Text("Gli aggiornamenti normali non cancellano i dati se mantengono lo stesso applicationId e la stessa firma digitale. Non disinstallare l'app prima di avere creato un backup.")
                         Button(onClick = { export.launch("Prometeo-backup.pmtbackup") }, modifier = Modifier.fillMaxWidth()) { Text("Crea backup completo") }
-                        OutlinedButton(onClick = { import.launch(arrayOf("application/vnd.prometeo.backup", "application/octet-stream", "text/plain")) }, modifier = Modifier.fillMaxWidth()) { Text("Ripristina backup") }
+                        OutlinedButton(onClick = { importBackup.launch(arrayOf("application/vnd.prometeo.backup", "application/octet-stream", "text/plain")) }, modifier = Modifier.fillMaxWidth()) { Text("Ripristina backup") }
                         HorizontalDivider()
                         Text("Downgrade controllato", style = MaterialTheme.typography.titleLarge)
                         Text("Il ripristino del codice usa un pacchetto rollback firmato con la stessa chiave e con versionCode progressivo. Android non consente normalmente di installare un APK con versionCode inferiore sopra quello attuale. Il pacchetto rollback conserva i dati perché viene installato come aggiornamento.")
