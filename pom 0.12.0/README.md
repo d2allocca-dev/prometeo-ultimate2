@@ -28,3 +28,12 @@ La chat corrente usa risposte locali deterministiche: non è ancora collegata a 
 La policy di auto-evoluzione controlla richieste e priorità, ma non applica patch al codice installato. La personalizzazione visuale con sfondi importati e animati non è ancora collegata alla UI. Non dichiarare attive integrazioni DJI/D-Flight, eWeLink/Sonoff, Google Home o Alexa finché non vengono collegate e testate.
 
 Prima di una distribuzione reale servono backend pubblicato e protetto, test su dispositivi, firma release e revisione sicurezza. Non inserire password, token, chiavi API o credenziali nel repository o negli APK.
+
+
+## Aggiornamenti, backup e downgrade
+Le build GitHub Actions sono manuali. Ogni esecuzione assegna versionCode progressivi e produce un APK rollback dal commit stabile precedente. Per mantenere gli aggiornamenti installabili tra run diverse, configurare i secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`. Senza questi secrets vengono prodotti APK debug di test non garantiti come aggiornamenti.
+
+In PROMETEO: Impostazioni > Backup, ripristino e downgrade permette di esportare/ripristinare memoria e aprire i pacchetti rollback. Il backup esclude credenziali e hash di accesso.
+
+## Biblioteca di conoscenza
+La schermata Impostazioni > Scarica vocabolari, enciclopedie e modelli AI propone un lessico italiano verificato, un modello Qwen GGUF con licenza Apache 2.0 e il catalogo ufficiale dei dump Wikimedia. I download richiedono conferma, usano HTTPS e verificano l'integrità. Il runtime LLM Android resta da integrare prima di poter usare il modello nella chat.
