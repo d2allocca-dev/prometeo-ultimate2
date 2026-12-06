@@ -12,7 +12,7 @@ Il workflow resta manuale. Per generare APK aggiornabili tra esecuzioni diverse,
 
 **Se devi aggiornare un'installazione già presente, non creare subito una chiave nuova:** devi usare lo stesso certificato che ha firmato l'APK installato.
 
-- Se l'APK installato è stato generato da Android Studio sul tuo PC, il keystore debug esistente si trova normalmente in `%USERPROFILE%\\.android\\debug.keystore` su Windows oppure `~/.android/debug.keystore` su Linux/macOS. Alias predefinito: `androiddebugkey`; password predefinite: `android`. È una chiave di test, non una chiave da distribuzione pubblica.
+- Se l'APK installato è stato generato da Android Studio sul tuo PC, il keystore debug esistente si trova normalmente in `%USERPROFILE%\.android\debug.keystore` su Windows oppure `~/.android/debug.keystore` su Linux/macOS. Alias predefinito: `androiddebugkey`; password predefinite: `android`. È una chiave di test, non una chiave da distribuzione pubblica.
 - Per una nuova installazione o dopo una migrazione dati, puoi creare una chiave dedicata di rilascio.
 
 Comando per creare una nuova chiave (solo se non devi mantenere il certificato già installato):
@@ -23,7 +23,7 @@ base64 -w 0 prometeo-release.jks
 
 Su Windows PowerShell, per convertire un keystore esistente in base64:
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\\.android\\debug.keystore"))
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore"))
 ```
 
 Aggiungere questi Actions Secrets:
