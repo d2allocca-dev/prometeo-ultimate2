@@ -42,6 +42,11 @@ object SelfEvolutionGuard {
         "/gradle.properties", "/.github/", "/backend/", "local.properties"
     )
 
+    /**
+     * Priority: deny invalid/protected targets; require ZEUS approval; require
+     * passing checks; require a rollback snapshot; only then permit the patch.
+     * This gate does not itself execute or install code.
+     */
     fun evaluate(request: SourcePatchRequest): EvolutionDecision {
         if (request.command != EvolutionCommand.APPLY_APPROVED_PATCH) return EvolutionDecision.DENY
         val path = request.targetPath.replace('\\', '/')
@@ -49,8 +54,8 @@ object SelfEvolutionGuard {
         if (protectedFragments.any { path.contains(it, ignoreCase = true) }) return EvolutionDecision.DENY
         if (!editableRoots.any { path.startsWith(it) } || !path.endsWith(".kt")) return EvolutionDecision.DENY
         if (!request.ownerApproved) return EvolutionDecision.REQUIRE_OWNER_APPROVAL
-        if (!request.rollbackSnapshotAvailable) return EvolutionDecision.REQUIRE_ROLLBACK_SNAPSHOT
         if (!request.testsPassed) return EvolutionDecision.REQUIRE_TESTS
+        if (!request.rollbackSnapshotAvailable) return EvolutionDecision.REQUIRE_ROLLBACK_SNAPSHOT
         return EvolutionDecision.ALLOW
     }
 }
