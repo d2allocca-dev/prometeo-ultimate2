@@ -68,3 +68,16 @@
 - Qualsiasi modifica a ruolo/approvazione invalida l'eventuale eccezione COSMO precedente.
 - Riordinata la gestione degli intenti nella chat: richieste operative prevalgono sui saluti; riconosciuta correttamente anche la richiesta breve "AI?".
 - Le modifiche effettive di ruolo/approvazione revocano le sessioni precedenti; l'autorizzazione COSMO viene invalidata quando cambia il ruolo o l'approvazione ordinaria.
+
+
+## 0.12.3 — continuità dati e biblioteca di conoscenza
+- VersionCode progressivo per ogni esecuzione CI e versionName mostrato in dashboard.
+- Aggiunta configurazione di firma CI persistente tramite GitHub Actions Secrets.
+- Il workflow manuale costruisce un pacchetto rollback dal commit stabile precedente, con versionCode superiore, e pubblica una Release firmata quando i secrets sono presenti.
+- Aggiunte schermate Android per backup/ripristino selettivo dei dati locali e accesso al catalogo release rollback.
+- Il backup versionato include note, attività, chat, ORACLE e preferenze non sensibili; esclude frase segreta, password, hash e credenziali COSMO.
+- Aggiunta biblioteca di conoscenza con download Wi-Fi-only di un lessico italiano e modello Qwen GGUF; checksum e dimensioni vengono verificati.
+- Aggiunto controllo lessicale nella chat per verificare la presenza di parole nel lessico scaricato.
+- Aggiunto collegamento al catalogo ufficiale Wikimedia per i dump enciclopedici, senza download automatico di archivi di grandi dimensioni.
+- Il runtime llama.cpp Android non è ancora integrato: il download del modello non attiva l'inferenza.
+- Corretto il test backend COSMO per riattivare il ruolo ADMIN prima della seconda approvazione ZEUS.
