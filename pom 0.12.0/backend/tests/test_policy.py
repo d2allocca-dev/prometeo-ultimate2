@@ -89,13 +89,28 @@ def test_only_zeus_can_grant_cosmo_exception_to_admin():
     refreshed_token = token_for(refresh, refreshed_admin)
     refresh.close()
     assert client.get("/v1/cosmo", headers={"Authorization": f"Bearer {refreshed_token}"}).status_code == 403
+
+    # ADE can restore the ordinary ADMIN role, but the previous COSMO exception stays revoked.
+    restore_role = client.post(
+        "/v1/admin/assign",
+        headers=ade_headers,
+        json={"user_id": admin_id, "role": "ADMIN", "approved": True},
+    )
+    assert restore_role.status_code == 200
+    refresh = SessionLocal()
+    restored_admin = refresh.get(User, admin_id)
+    restored_token = token_for(refresh, restored_admin)
+    refresh.close()
+    restored_headers = {"Authorization": f"Bearer {restored_token}"}
+    assert client.get("/v1/cosmo", headers=restored_headers).status_code == 403
+
     grant = client.post(
         "/v1/admin/cosmo-approval",
         headers=zeus_headers,
         json={"user_id": admin_id, "approved": True},
     )
     assert grant.status_code == 200
-    assert client.get("/v1/cosmo", headers=admin_headers).status_code == 200
+    assert client.get("/v1/cosmo", headers=restored_headers).status_code == 200
 
     cleanup = SessionLocal()
     cleanup.query(Config).filter(Config.key == f"cosmo.approved.{admin_id}").delete()
