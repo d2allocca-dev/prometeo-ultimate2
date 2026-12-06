@@ -38,14 +38,14 @@ class DataManagerActivity : ComponentActivity() {
                     else status = runCatching {
                         val payload = contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
                             ?: error("File non leggibile")
-                        if (PlatformStore.importBackup(payload)) "Ripristino completato. Riavvia Prometeo per ricaricare tutti i dati."
+                        if (PlatformStore.importBackup(payload) || PlatformStore.importLegacyPreferencesXml(payload)) "Ripristino completato. Riavvia Prometeo per ricaricare tutti i dati."
                         else error("Backup non valido o non compatibile")
                     }.getOrElse { "Ripristino non riuscito: ${it.message ?: "errore"}" }
                 }
                 Scaffold(topBar = { TopAppBar(title = { Text("Memoria e ripristino") }) }) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("Protezione della memoria", style = MaterialTheme.typography.titleLarge)
-                        Text("Gli aggiornamenti normali non cancellano i dati se mantengono lo stesso applicationId e la stessa firma digitale. Non disinstallare l'app prima di avere creato un backup.")
+                        Text("Gli aggiornamenti normali non cancellano i dati se mantengono lo stesso applicationId e la stessa firma digitale. Puoi importare anche il vecchio file SharedPreferences XML per migrare da una build firmata diversamente. Non disinstallare l'app prima di avere creato un backup.")
                         Button(onClick = { export.launch("Prometeo-backup.pmtbackup") }, modifier = Modifier.fillMaxWidth()) { Text("Crea backup completo") }
                         OutlinedButton(onClick = { importBackup.launch(arrayOf("application/vnd.prometeo.backup", "application/octet-stream", "text/plain")) }, modifier = Modifier.fillMaxWidth()) { Text("Ripristina backup") }
                         HorizontalDivider()
