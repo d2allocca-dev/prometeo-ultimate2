@@ -28,6 +28,12 @@ class LocalIntelligenceTest {
             "Non dichiaro di essere senziente"
         )
     }
+    @Test fun dictionaryCommandIsRecognizedWhenNoLexiconIsInstalled() {
+        assertContains(
+            LocalIntelligence.respond("verifica parola casa", "Prometeo", emptyList(), emptyList()),
+            "Biblioteca di conoscenza"
+        )
+    }
     @Test fun emptyInputDoesNotCrash() {
         assertContains(LocalIntelligence.respond("   ", "Prometeo", emptyList(), emptyList()), "Scrivi")
     }
