@@ -24,6 +24,7 @@
 - Collegamento al catalogo ufficiale dei dump Wikimedia; i dump enciclopedici non vengono scaricati automaticamente per le dimensioni elevate.
 - Il lessico scaricato è consultabile dalla chat per verificare la presenza/prefisso di una parola.
 - Il modello Qwen è soltanto scaricabile: runtime llama.cpp Android, prompt template, limiti hardware e inferenza non sono ancora integrati.
+- L'archivio Wiktionary con definizioni è scaricabile e verificato ma non è ancora decompresso/indicizzato né interrogabile dalla chat; serve un indicizzatore locale con attribuzione delle fonti.
 
 ## Risultati dell'audit precedente
 - Corretto un possibile bypass MFA: il controllo dell'identità non accetta il parametro query `allow_mfa_pending`.
