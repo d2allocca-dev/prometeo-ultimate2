@@ -120,7 +120,7 @@ class ResourceCenterActivity : ComponentActivity() {
                         onDismissRequest = { confirmQueue = false },
                         title = { Text("Conferma download") },
                         text = { Text("Verranno messi in coda circa 536 MB di file. Il download avverrà solo su Wi-Fi. Vuoi procedere?") },
-                        confirmButton = { TextButton(onClick = { confirmQueue = false; enqueue(dictionary); enqueue(model) }) { Text("Avvia") } },
+                        confirmButton = { TextButton(onClick = { confirmQueue = false; enqueue(dictionary); enqueue(wiktionary); enqueue(model) }) { Text("Avvia") } },
                         dismissButton = { TextButton(onClick = { confirmQueue = false }) { Text("Annulla") } }
                     )
                 }
