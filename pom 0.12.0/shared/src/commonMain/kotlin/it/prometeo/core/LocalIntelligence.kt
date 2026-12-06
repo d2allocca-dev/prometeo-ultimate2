@@ -19,7 +19,7 @@ object LocalIntelligence {
                 if (open.isEmpty()) "Non risultano attività aperte." else "Attività ancora aperte:\n" + open.take(8).joinToString("\n• ", prefix = "• ") { it.first }
             }
             containsAny(q, "verifica parola", "controlla parola", "cerca parola", "parola esiste") -> {
-                val term = q.split(' ').lastOrNull().orEmpty()
+                val term = input.trim().substringAfterLast(' ').trim().trim { it in ".,?!'\"()[]" }
                 if (term.length < 2) "Indica la parola da verificare, per esempio: verifica parola casa."
                 else {
                     val matches = PlatformStore.searchLexicon(term)
