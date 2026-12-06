@@ -9,6 +9,7 @@ expect object PlatformStore {
     fun exportBackup(): String
     /** Importa un backup verificato; non importa mai credenziali COSMO o hash di accesso. */
     fun importBackup(payload: String): Boolean
+    fun importLegacyPreferencesXml(payload: String): Boolean
     fun searchLexicon(query: String, limit: Int = 8): List<String>
 }
 
