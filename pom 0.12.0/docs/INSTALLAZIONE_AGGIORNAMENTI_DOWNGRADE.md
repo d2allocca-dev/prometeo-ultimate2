@@ -10,10 +10,20 @@ Riferimento ufficiale: https://developer.android.com/google/play/app-updates
 ## Firma stabile GitHub Actions
 Il workflow resta manuale. Per generare APK aggiornabili tra esecuzioni diverse, creare una chiave di firma dedicata e conservarla esclusivamente nei GitHub Actions Secrets del repository.
 
-Comando da eseguire su un computer fidato (conservare il file keystore in un luogo sicuro e fare una copia offline):
+**Se devi aggiornare un'installazione già presente, non creare subito una chiave nuova:** devi usare lo stesso certificato che ha firmato l'APK installato.
+
+- Se l'APK installato è stato generato da Android Studio sul tuo PC, il keystore debug esistente si trova normalmente in `%USERPROFILE%\\.android\\debug.keystore` su Windows oppure `~/.android/debug.keystore` su Linux/macOS. Alias predefinito: `androiddebugkey`; password predefinite: `android`. È una chiave di test, non una chiave da distribuzione pubblica.
+- Per una nuova installazione o dopo una migrazione dati, puoi creare una chiave dedicata di rilascio.
+
+Comando per creare una nuova chiave (solo se non devi mantenere il certificato già installato):
 ```bash
 keytool -genkeypair -v -keystore prometeo-release.jks -alias prometeo -keyalg RSA -keysize 4096 -validity 10000
 base64 -w 0 prometeo-release.jks
+```
+
+Su Windows PowerShell, per convertire un keystore esistente in base64:
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\\.android\\debug.keystore"))
 ```
 
 Aggiungere questi Actions Secrets:
