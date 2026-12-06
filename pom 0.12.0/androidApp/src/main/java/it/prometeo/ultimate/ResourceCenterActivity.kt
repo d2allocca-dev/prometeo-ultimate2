@@ -96,6 +96,7 @@ class ResourceCenterActivity : ComponentActivity() {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(wiktionary.title, style = MaterialTheme.typography.titleMedium)
                                 Text(wiktionary.description, style = MaterialTheme.typography.bodySmall)
+                                Text("Attribuzione: Wiktionary contributors e Kaikki.org / Wiktextract.", style = MaterialTheme.typography.bodySmall)
                                 Button(onClick = { enqueue(wiktionary) }, modifier = Modifier.fillMaxWidth()) { Text("Scarica dizionario con definizioni") }
                             }
                         }
