@@ -56,12 +56,18 @@ actual object PlatformStore {
         if (!contextReady || payload.length > 12 * 1024 * 1024) return false
         return runCatching {
             val parser = Xml.newPullParser()
+            parser.setFeature(org.xmlpull.v1.XmlPullParser.FEATURE_PROCESS_DOCDECL, false)
             parser.setInput(StringReader(payload))
             val editor = prefs().edit()
             var imported = 0
+            var sawRoot = false
             var event = parser.eventType
             while (event != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
                 if (event == org.xmlpull.v1.XmlPullParser.START_TAG) {
+                    if (!sawRoot) {
+                        if (parser.name != "map") return@runCatching false
+                        sawRoot = true
+                    }
                     val key = parser.getAttributeValue(null, "name")
                     if (key in backupKeys) {
                         when (parser.name) {
@@ -75,7 +81,7 @@ actual object PlatformStore {
                 }
                 event = parser.next()
             }
-            imported > 0 && editor.commit()
+            sawRoot && imported > 0 && editor.commit()
         }.getOrDefault(false)
     }
 
