@@ -18,7 +18,7 @@ Il workflow `Build Android APKs` è manuale e non parte a ogni modifica.
 ApplicationId PROMETEO: `it.prometeo.ultimate`.
 ApplicationId EVOLUTION: `it.prometeo.evolution`.
 
-Android conserva i dati durante l'aggiornamento se applicationId e certificato di firma sono compatibili e il versionCode non diminuisce. Il workflow assegna un versionCode progressivo per run. Per mantenere la stessa firma tra esecuzioni occorre configurare i quattro GitHub Actions Secrets descritti in `INSTALLAZIONE_AGGIORNAMENTI_DOWNGRADE.md`.
+Android conserva i dati durante l'aggiornamento se applicationId e certificato di firma sono compatibili e il versionCode non diminuisce. Il workflow assegna un versionCode basato sul timestamp di compilazione; il pacchetto rollback usa un timestamp successivo a quello dell'APK principale. Per mantenere la stessa firma tra esecuzioni occorre configurare i quattro GitHub Actions Secrets descritti in `INSTALLAZIONE_AGGIORNAMENTI_DOWNGRADE.md`.
 
 Senza i secrets, il workflow produce APK debug di test e avvisa che non sono garantiti aggiornamenti installabili tra run diverse. La build rimane utilizzabile per verifiche, ma non deve essere considerata un canale stabile di aggiornamento.
 
