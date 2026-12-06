@@ -76,7 +76,7 @@
 - Il workflow manuale costruisce un pacchetto rollback dal commit stabile precedente, con versionCode superiore, e pubblica una Release firmata quando i secrets sono presenti.
 - Aggiunte schermate Android per backup/ripristino selettivo dei dati locali e accesso al catalogo release rollback.
 - Il backup versionato include note, attività, chat, ORACLE e preferenze non sensibili; esclude frase segreta, password, hash, endpoint e integrazioni potenzialmente sensibili; checksum SHA-256 anti-corruzione.
-- Aggiunta biblioteca di conoscenza con download Wi-Fi-only di un lessico Morph-it! (CC BY-SA 2.0/LGPL) e modello Qwen GGUF; checksum e dimensioni vengono verificati.
+- Aggiunta biblioteca di conoscenza con download Wi-Fi-only di un lessico Morph-it! (CC BY-SA 2.0/LGPL), archivio definizioni Wiktionary (CC BY-SA 4.0) e modello Qwen GGUF; checksum e dimensioni vengono verificati.
 - Aggiunto controllo lessicale nella chat per verificare la presenza di parole nel lessico scaricato.
 - Aggiunto collegamento al catalogo ufficiale Wikimedia per i dump enciclopedici, senza download automatico di archivi di grandi dimensioni.
 - Il runtime llama.cpp Android non è ancora integrato: il download del modello non attiva l'inferenza.
