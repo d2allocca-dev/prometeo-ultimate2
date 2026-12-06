@@ -25,6 +25,9 @@ class SelfEvolutionGuardTest {
             path = "pom 0.12.0/shared/src/commonMain/kotlin/it/prometeo/core/AccessPolicy.kt"
         )))
         assertEquals(EvolutionDecision.DENY, SelfEvolutionGuard.evaluate(request(path = "settings.gradle.kts")))
+        assertEquals(EvolutionDecision.DENY, SelfEvolutionGuard.evaluate(request(
+            path = "pom 0.12.0/shared/src/commonMain/kotlin/it/prometeo/core/SelfEvolution.kt"
+        )))
     }
     @Test fun traversalAndNonKotlinFilesAreRejected() {
         assertEquals(EvolutionDecision.DENY, SelfEvolutionGuard.evaluate(request(
