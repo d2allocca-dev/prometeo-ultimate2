@@ -5,6 +5,10 @@ expect object PlatformStore {
     fun get(key: String): String?
     fun put(key: String, value: String)
     fun remove(key: String)
+    /** Esporta solo memoria e preferenze non sensibili in un formato versionato. */
+    fun exportBackup(): String
+    /** Importa un backup verificato; non importa mai credenziali COSMO o hash di accesso. */
+    fun importBackup(payload: String): Boolean
 }
 
 internal fun pack(items: List<String>): String = items.joinToString("\u001e") { item ->
@@ -42,7 +46,6 @@ internal fun unpack(value: String?): List<String> {
     result.add(current.toString())
     return result
 }
-
 
 /** Derivazione locale PBKDF2 per il blocco UI. Non sostituisce autenticazione server. */
 expect fun createSecretSalt(): String
