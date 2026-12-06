@@ -18,7 +18,7 @@ def unpack(value):
 ROLES=('USER','ADMIN','ADE','POSEIDONE','ZEUS')
 def allows(role, action, approved=False):
     if action=='USE_STANDARD': return True
-    if action=='MANAGE_USERS': return role in ('ADMIN','ADE','POSEIDONE','ZEUS')
+    if action=='MANAGE_USERS': return role in ('ADE','POSEIDONE','ZEUS')
     if action=='MANAGE_ADMINS': return role in ('ADE','POSEIDONE','ZEUS')
     if action=='GRANT_MASTER': return role=='ZEUS'
     if action=='ENTER_RESTRICTED_AREA': return role=='ZEUS' or (role=='ADMIN' and approved)
