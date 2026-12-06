@@ -67,6 +67,14 @@ def test_only_zeus_can_grant_cosmo_exception_to_admin():
         headers=ade_headers,
         json={"user_id": admin_id, "approved": True},
     ).status_code == 403
+    initial_grant = client.post(
+        "/v1/admin/cosmo-approval",
+        headers=zeus_headers,
+        json={"user_id": admin_id, "approved": True},
+    )
+    assert initial_grant.status_code == 200
+    assert client.get("/v1/cosmo", headers=admin_headers).status_code == 200
+
     # Repeating the same role/approval must not let ADE revoke a ZEUS-only exception.
     unchanged = client.post(
         "/v1/admin/assign",
