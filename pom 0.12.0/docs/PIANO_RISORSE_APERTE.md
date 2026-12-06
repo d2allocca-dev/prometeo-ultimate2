@@ -8,6 +8,7 @@ I download sono espliciti, limitati al Wi-Fi e salvati nell'area privata dell'ap
 |---|---|---:|---|
 | Qwen2.5-0.5B-Instruct GGUF Q4_K_M | Modello linguistico locale iniziale | 491 MB | Apache 2.0 |
 | Lessico Morph-it! derivato | Forme italiane e controllo lessicale | 4,66 MB | CC BY-SA 2.0 / LGPL |
+| Estratto Wiktionary italiano | Definizioni, forme e dati lessicali strutturati | 39,9 MB | CC BY-SA 4.0 |
 | Dump Wikipedia italiano | Corpus enciclopedico da consultare offline | Molto grande, variabile | CC BY-SA / GFDL secondo i termini Wikimedia |
 
 ### Modello Qwen
@@ -33,6 +34,15 @@ Git blob SHA-1 atteso:
 Attribuzione: Morph-it! di Marco Baroni ed Eros Zanchetta, University of Bologna, SLI-IACOBUCCI Lab; Baroni & Zanchetta (2008), *Morph-it! A free corpus-based morphological resource for the Italian language*. La risorsa derivata è dual-licensed CC BY-SA 2.0 e LGPL; mantenere l'attribuzione e rispettare gli obblighi della licenza scelta. La lista è un lessico morfologico, non un dizionario di definizioni o sinonimi. La lista elaborata normalizza le vocali accentate e privilegia forme alfabetiche.
 
 La ricerca in chat controlla la presenza/prefisso di una forma lessicale e normalizza gli accenti; non genera definizioni semantiche.
+
+### Dizionario Wiktionary con definizioni
+Repository: https://github.com/povlabs/lexema-data
+
+File `source/it-extract.jsonl.gz`, fissato al commit `383118f64825ca1b5931df017929abb62b64bee4`, 39.890.237 byte.
+
+SHA-256 atteso: `0c432803c672aceccd48787eb64807c5366fdbd6796715c9a99e31c0024d5dcf`.
+
+L'archivio contiene circa 541.247 parole distinte e dati derivati dal Wiktionary italiano tramite Kaikki/Wiktextract. È CC BY-SA 4.0, da attribuire a Wiktionary contributors e Kaikki.org. Viene scaricato come archivio compresso; il parser, l'indicizzazione locale e la ricerca delle definizioni nella chat sono una fase successiva e non sono ancora attivi.
 
 ### Enciclopedia
 Catalogo ufficiale dei dump: https://dumps.wikimedia.org/backup-index.html
