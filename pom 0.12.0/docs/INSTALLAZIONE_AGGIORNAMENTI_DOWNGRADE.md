@@ -1,0 +1,48 @@
+# Aggiornamenti, conservazione dati e downgrade
+
+## Come Android conserva i dati
+PROMETEO usa l'applicationId `it.prometeo.ultimate` e EVOLUTION usa `it.prometeo.evolution`. Un aggiornamento conserva i dati privati dell'app quando mantiene lo stesso applicationId e viene firmato con lo stesso certificato (o una lineage di rotazione valida). Il versionCode del pacchetto da installare deve essere uguale o superiore a quello installato.
+
+Non disinstallare l'app per aggiornare: la disinstallazione cancella i dati privati. Prima di ogni aggiornamento importante, creare anche un backup esportato dalla schermata Impostazioni > Backup, ripristino e downgrade.
+
+Riferimento ufficiale: https://developer.android.com/google/play/app-updates
+
+## Firma stabile GitHub Actions
+Il workflow resta manuale. Per generare APK aggiornabili tra esecuzioni diverse, creare una chiave di firma dedicata e conservarla esclusivamente nei GitHub Actions Secrets del repository.
+
+Comando da eseguire su un computer fidato (conservare il file keystore in un luogo sicuro e fare una copia offline):
+```bash
+keytool -genkeypair -v -keystore prometeo-release.jks -alias prometeo -keyalg RSA -keysize 4096 -validity 10000
+base64 -w 0 prometeo-release.jks
+```
+
+Aggiungere questi Actions Secrets:
+- `ANDROID_KEYSTORE_BASE64`: output base64 del keystore.
+- `ANDROID_KEYSTORE_PASSWORD`: password del keystore.
+- `ANDROID_KEY_ALIAS`: alias usato sopra.
+- `ANDROID_KEY_PASSWORD`: password della chiave.
+
+Non inserire il keystore, la password o la chiave privata nel repository. La stessa chiave viene usata per PROMETEO ed EVOLUTION, che hanno applicationId distinti.
+
+Finché i quattro secrets non sono configurati, il workflow produce APK debug di test e avvisa che non è garantita la compatibilità di aggiornamento tra esecuzioni. Non usare tali APK come canale stabile di aggiornamento.
+
+## Primo passaggio alla firma persistente
+Se una versione già installata è stata firmata con una chiave diversa o temporanea, Android rifiuterà l'aggiornamento. In quel caso:
+1. Aprire la vecchia app e creare un backup, se la funzione è disponibile nella versione installata.
+2. Configurare i quattro secrets e generare la build firmata.
+3. Se la firma precedente è incompatibile, esportare prima i dati disponibili; solo dopo valutare la disinstallazione e installare la build firmata.
+4. Importare il backup nella nuova installazione.
+
+Non è possibile ricavare dal nuovo APK una chiave privata persa di una vecchia build.
+
+## VersionCode e pacchetto rollback
+Ogni esecuzione usa un versionCode progressivo basato sul numero della run. La build normale riceve il suffisso di sequenza `+1`; il pacchetto rollback, costruito dal commit stabile precedente, riceve `+2`. La build normale della run successiva avrà un numero maggiore di entrambi.
+
+Il rollback contiene il codice stabile precedente, ma viene distribuito come aggiornamento con versionCode crescente. In questo modo Android lo accetta senza disinstallare l'app e i dati privati restano al loro posto, purché la firma sia identica.
+
+Da PROMETEO: Impostazioni > Backup, ripristino e downgrade > Apri versioni e pacchetti rollback. Scaricare `Prometeo-Rollback.apk` dalla release più recente e confermare l'installazione di aggiornamento. Fare prima un backup.
+
+Il rollback non è un downgrade del versionCode: è un ripristino del codice precedente confezionato come aggiornamento compatibile. Android normalmente rifiuta un APK con versionCode inferiore sopra una versione più nuova.
+
+## Contenuto del backup
+Il file `.pmtbackup` contiene note, attività, cronologia chat, memoria ORACLE e preferenze non sensibili. Esclude frase segreta, password, hash e credenziali COSMO. Il backup è versionato e può essere importato da una versione successiva che supporti lo stesso formato.
