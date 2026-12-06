@@ -26,4 +26,17 @@ class EcosystemModulesTest {
     @Test fun efestoNormalizesConfiguration() {
         assertEquals("Prometeo", EfestoConfig(assistantName = "  ").normalized().assistantName)
     }
+    @Test fun userManagementPolicyMatchesBackendRoleHierarchy() {
+        assertFalse(AccessPolicy.allows(Role.ADMIN, Permission.MANAGE_USERS))
+        assertTrue(AccessPolicy.allows(Role.ADE, Permission.MANAGE_USERS))
+        assertTrue(AccessPolicy.allows(Role.POSEIDONE, Permission.MANAGE_USERS))
+        assertTrue(AccessPolicy.allows(Role.ZEUS, Permission.MANAGE_USERS))
+    }
+    @Test fun onlyZeusCanManageDelegatesOrPromoteMasters() {
+        assertFalse(AccessPolicy.allows(Role.ADE, Permission.MANAGE_DELEGATES))
+        assertFalse(AccessPolicy.allows(Role.POSEIDONE, Permission.CONFIGURE_SYSTEM))
+        assertTrue(AccessPolicy.canPromoteToMaster(Role.ZEUS))
+        assertFalse(AccessPolicy.canPromoteToMaster(Role.ADE))
+        assertFalse(AccessPolicy.canRemoveZeus(Role.ZEUS))
+    }
 }
