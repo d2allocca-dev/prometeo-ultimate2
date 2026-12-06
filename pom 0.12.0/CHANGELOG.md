@@ -63,3 +63,7 @@
 - Aggiunti test di coerenza della gerarchia dei ruoli e dell'ordine dei controlli.
 - Incrementate le versioni Android a PROMETEO 0.12.2 (versionCode 11) ed EVOLUTION 1.0.2 (versionCode 3), così da distinguere la prossima APK da quella già installata.
 - Precisato che il gate evolutivo non modifica il codice dell'APK e che i profili visuali non sono ancora collegati a un selettore/sfondo grafico.
+
+- Separata l'approvazione ordinaria di un account dall'eccezione di accesso COSMO: soltanto ZEUS può concedere o revocare l'eccezione dedicata; ADE e Poseidone non possono abilitarla approvando un amministratore.
+- Qualsiasi modifica a ruolo/approvazione invalida l'eventuale eccezione COSMO precedente.
+- Riordinata la gestione degli intenti nella chat: richieste operative prevalgono sui saluti; riconosciuta correttamente anche la richiesta breve "AI?".
