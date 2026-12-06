@@ -67,3 +67,4 @@
 - Separata l'approvazione ordinaria di un account dall'eccezione di accesso COSMO: soltanto ZEUS può concedere o revocare l'eccezione dedicata; ADE e Poseidone non possono abilitarla approvando un amministratore.
 - Qualsiasi modifica a ruolo/approvazione invalida l'eventuale eccezione COSMO precedente.
 - Riordinata la gestione degli intenti nella chat: richieste operative prevalgono sui saluti; riconosciuta correttamente anche la richiesta breve "AI?".
+- Le modifiche effettive di ruolo/approvazione revocano le sessioni precedenti; l'autorizzazione COSMO viene invalidata quando cambia il ruolo o l'approvazione ordinaria.
