@@ -6,39 +6,44 @@
 - Moduli: Android PROMETEO, EVOLUTION, shared e desktop.
 - Sorgenti e documentazione prodotto conservati in `pom 0.12.0/`.
 - Workflow Android e backend ad avvio manuale, non a ogni push.
-- Prossima versione sorgente PROMETEO 0.12.2 / versionCode 11.
-- Prossima versione sorgente EVOLUTION 1.0.2 / versionCode 3.
+- VersionCode calcolato dal timestamp di compilazione; versionName visibile nella dashboard.
+- ApplicationId invariati: `it.prometeo.ultimate` e `it.prometeo.evolution`.
 
-## Risultati dell'audit
-- Rilevato che l'ultima APK disponibile era stata compilata da un commit precedente a sette commit presenti ora su `main`; per questo l'installazione non mostrava le modifiche recenti.
-- Corretto un possibile bypass MFA: il controllo dell'identità non accetta più il parametro query `allow_mfa_pending`. Le sessioni in attesa di MFA possono accedere soltanto agli endpoint dedicati di configurazione/conferma MFA.
-- Allineata la policy client di gestione utenti al backend: ADMIN non ha i privilegi di gestione riservati a ZEUS/ADE/Poseidone.
-- Separata l'approvazione ordinaria degli account dall'eccezione COSMO: soltanto ZEUS può concedere l'accesso COSMO aggiuntivo a un ADMIN; ADE/Poseidone non possono farlo approvando un account.
-- Ogni modifica effettiva di ruolo o approvazione ordinaria azzera una precedente eccezione COSMO e revoca le sessioni già emesse; le sessioni incomplete o di account non approvati non superano i controlli backend.
-- Nella chat, le richieste operative (memoria, attività, offline, stato AI) prevalgono sui saluti; il comando breve `AI?` viene riconosciuto anche se l'acronimo è composto da due lettere.
-- Resa esplicita la sequenza di autorizzazione delle patch: target consentito → approvazione ZEUS → test superati → snapshot rollback → autorizzazione.
-- Aggiunti test di regressione backend per bypass MFA, eccezione COSMO ZEUS-only e permessi ADMIN; aggiunti test comuni per ruoli, priorità patch e sovrapposizione degli intenti.
-- Corrette le etichette di versione visibili in PROMETEO ed EVOLUTION.
+## Continuità dati e aggiornamenti
+- Aggiunta schermata Android per esportare e importare un backup versionato.
+- Backup include note, attività, chat, memoria ORACLE e preferenze non sensibili; esclude frase segreta, password, hash, endpoint AI e integrazioni potenzialmente sensibili.
+- Backup con checksum SHA-256 per rilevare corruzioni e alterazioni accidentali.
+- Aggiunta schermata in-app per aprire il catalogo delle release e installare il pacchetto rollback.
+- Workflow manuale costruisce un APK rollback dal commit stabile precedente con versionCode successivo a quello della build corrente.
+- La pubblicazione delle release firmate richiede i quattro Actions Secrets descritti nella guida. Senza di essi il workflow produce APK debug di test e non garantisce aggiornamenti installabili tra esecuzioni.
+- Android conserva i dati solo se applicationId e certificato di firma sono compatibili e il versionCode è uguale o superiore. Un cambio firma può richiedere migrazione iniziale tramite backup.
 
-## Funzioni presenti
-- Configurazione iniziale e attivazione esplicita dell'assistente.
-- Dashboard, chat locale deterministica, note, attività e impostazioni.
-- Preferenza offline e rilevamento/adattamento hardware.
-- Gate COSMO locale di sviluppo, EFESTO e ORACLE con memoria locale.
-- EVOLUTION separata con import/export JSON locale.
-- Backend COSMO con API di bootstrap, enrollment, login, MFA, ruoli, configurazioni, audit e memoria.
+## Biblioteca di conoscenza
+- Schermata Android per download Wi-Fi-only di un lessico italiano MIT e modello Qwen2.5 0.5B GGUF Apache 2.0.
+- Verifica dimensione e hash (Git blob SHA-1 per il lessico, SHA-256 per il modello); risorse verificate al riavvio dell'app.
+- Collegamento al catalogo ufficiale dei dump Wikimedia; i dump enciclopedici non vengono scaricati automaticamente per le dimensioni elevate.
+- Il lessico scaricato è consultabile dalla chat per verificare la presenza/prefisso di una parola.
+- Il modello Qwen è soltanto scaricabile: runtime llama.cpp Android, prompt template, limiti hardware e inferenza non sono ancora integrati.
+
+## Risultati dell'audit precedente
+- Corretto un possibile bypass MFA: il controllo dell'identità non accetta il parametro query `allow_mfa_pending`.
+- Solo ZEUS può concedere l'eccezione di accesso COSMO agli amministratori; ADE e Poseidone gestiscono gli account ordinari ma non concedono COSMO.
+- Modifiche effettive di ruolo/approvazione revocano le sessioni precedenti e invalidano l'eccezione COSMO.
+- Chat: le richieste operative prevalgono sui saluti; riconosciuto il comando breve `AI?`.
+- Gate di auto-evoluzione: target protetti → approvazione ZEUS → test superati → snapshot rollback → autorizzazione.
 
 ## Parti ancora da completare
-- Collegamento reale della UI ai comandi PMT.EVO, con proposte di modifica, esecuzione isolata dei test, snapshot e rollback.
-- Applicazione sicura di aggiornamenti di moduli/configurazioni: l'APK Android installato non può riscrivere autonomamente il proprio codice firmato.
-- Selettore grafico, importazione immagine con permesso persistente, rendering sfondi statici e animati, profili e accessibilità.
-- Modello AI generativo e LLM offline.
-- Autenticazione server-side collegata all'app, deployment, enrollment e sincronizzazione sicura multi-dispositivo.
+- Integrare e testare llama.cpp Android per rendere utilizzabile il modello scaricato nella chat.
+- Integrare i dump enciclopedici con estrazione, indicizzazione, attribuzione e ricerca locale.
+- Collegare la procedura di download a una gestione completa di avanzamento, pausa/ripresa e rimozione risorse.
+- Collegare la UI ai comandi PMT.EVO con proposte di modifica, esecuzione isolata, snapshot e rollback effettivi.
+- Selettore grafico, importazione immagine con permesso persistente, rendering sfondi statici e animati.
+- Autenticazione server-side collegata all'app, deployment e sincronizzazione sicura multi-dispositivo.
 - Integrazioni DJI/D-Flight, eWeLink/Sonoff, Google Home e Alexa.
-- Test funzionali su tablet/dispositivi reali, firma release e distribuzione non-debug.
+- Test funzionali su tablet/dispositivi reali, firma release e distribuzione stabile.
 
 ## Stato verifiche/build
-L'ultima esecuzione GitHub Actions completata con successo era associata al commit precedente `0dbf1e0`, non ai sorgenti più recenti. La prossima APK deve essere compilata dal commit aggiornato di `main`. I test aggiunti non sono ancora dichiarati superati finché non viene eseguito il workflow manuale. Non sono stati effettuati test su dispositivo fisico.
+Sono stati aggiunti test per backup/checksum, intenti lessicali e policy backend. Non è stato avviato un nuovo workflow in questa sessione: non dichiaro superati i test Gradle/pytest né la build Android aggiornata. La precedente build verde è associata al commit `0dbf1e0`, precedente a queste modifiche.
 
 ## Istruzioni operative
-Aprire la **radice del repository** in Android Studio. Non aprire `pom 0.12.0/` come progetto Gradle autonomo. Per la consegna, avviare una sola volta `Build Android APKs` al termine della sessione.
+Aprire la radice del repository in Android Studio. Prima di distribuire aggiornamenti GitHub configurare i quattro signing secrets. Avviare il workflow Android una sola volta alla fine della sessione; verificare che la run sia verde e che la Release contenga `Prometeo-Rollback.apk`.
