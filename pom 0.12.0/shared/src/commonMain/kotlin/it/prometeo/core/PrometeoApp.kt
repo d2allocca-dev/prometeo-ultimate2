@@ -17,7 +17,12 @@ private data class ChatLine(val fromUser: Boolean, val text: String)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PrometeoApp(platformName: String, adaptiveSummary: String = "Profilo hardware non disponibile su questa piattaforma.") {
+fun PrometeoApp(
+    platformName: String,
+    adaptiveSummary: String = "Profilo hardware non disponibile su questa piattaforma.",
+    onOpenDataManager: () -> Unit = {},
+    onOpenResourceCenter: () -> Unit = {}
+) {
     var initialized by remember { mutableStateOf(PlatformStore.get("initialized") == "true") }
     var awakened by remember { mutableStateOf(PlatformStore.get("awakened") == "true") }
     var assistantName by remember { mutableStateOf(PlatformStore.get("assistantName") ?: "Prometeo") }
@@ -147,7 +152,7 @@ fun PrometeoApp(platformName: String, adaptiveSummary: String = "Profilo hardwar
                             Page.NOTES -> NotesPage(notes, noteDraft, { noteDraft = it }, { if (noteDraft.isNotBlank()) { notes = notes + noteDraft.trim(); noteDraft = "" } }, { notes = notes - it })
                             Page.TASKS -> TasksPage(tasks, taskDraft, { taskDraft = it }, { if (taskDraft.isNotBlank()) { tasks = tasks + (taskDraft.trim() to false); taskDraft = "" } }, { index -> tasks = tasks.mapIndexed { i, item -> if (i == index) item.first to !item.second else item } }, { index -> tasks = tasks.filterIndexed { i, _ -> i != index } })
                             Page.MODULES -> ModulesPage()
-                            Page.SETTINGS -> SettingsPage(assistantName, { assistantName = it }, aiEndpoint, { aiEndpoint = it }, offlineMode, { offlineMode = it }, { initialized = false; awakened = false })
+                            Page.SETTINGS -> SettingsPage(assistantName, { assistantName = it }, aiEndpoint, { aiEndpoint = it }, offlineMode, { offlineMode = it }, { initialized = false; awakened = false }, onOpenDataManager, onOpenResourceCenter)
                             Page.PRIVATE_SETUP -> PrivateSetupPage(
                                 secretInput, { secretInput = it }, secretConfirm, { secretConfirm = it },
                                 credentialUser, { credentialUser = it }, credentialPassword, { credentialPassword = it }, secretError,
@@ -384,7 +389,7 @@ fun PrometeoApp(platformName: String, adaptiveSummary: String = "Profilo hardwar
     }
 }
 
-@Composable private fun SettingsPage(name: String, setName: (String) -> Unit, endpoint: String, setEndpoint: (String) -> Unit, offline: Boolean, setOffline: (Boolean) -> Unit, reset: () -> Unit) {
+@Composable private fun SettingsPage(name: String, setName: (String) -> Unit, endpoint: String, setEndpoint: (String) -> Unit, offline: Boolean, setOffline: (Boolean) -> Unit, reset: () -> Unit, openDataManager: () -> Unit, openResourceCenter: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Impostazioni", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(name, setName, modifier = Modifier.fillMaxWidth(), label = { Text("Nome assistente") })
@@ -393,6 +398,10 @@ fun PrometeoApp(platformName: String, adaptiveSummary: String = "Profilo hardwar
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(offline, setOffline); Text("Preferisci modalità offline") }
         Text(if (isSecureAiEndpoint(endpoint)) "Formato HTTPS presente; collegamento e autenticazione non verificati." else "Nessun endpoint HTTPS valido impostato.", style = MaterialTheme.typography.bodySmall)
         Text("La selezione non crea da sola un collegamento AI. Per l'uso reale serve un backend autenticato, TLS, gestione segreti lato server e autorizzazioni.", style = MaterialTheme.typography.bodySmall)
+        HorizontalDivider()
+        Text("Memoria, aggiornamenti e conoscenza", style = MaterialTheme.typography.titleMedium)
+        Button(onClick = openDataManager, modifier = Modifier.fillMaxWidth()) { Text("Backup, ripristino e downgrade") }
+        OutlinedButton(onClick = openResourceCenter, modifier = Modifier.fillMaxWidth()) { Text("Scarica vocabolari, enciclopedie e modelli AI") }
         OutlinedButton(onClick = reset) { Text("Ripeti configurazione iniziale") }
     }
 }
