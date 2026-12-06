@@ -35,7 +35,7 @@ private data class KnowledgeResource(
 class ResourceCenterActivity : ComponentActivity() {
     private val dictionary = KnowledgeResource(
         "it-words", "Vocabolario italiano · 60.000 parole",
-        "Lista lessicale UTF-8 · circa 566 KB · licenza MIT del repository",
+        "Lista lessicale UTF-8 · circa 566 KB · MIT del repository; alcune voci hanno provenienza non documentata",
         "https://raw.githubusercontent.com/napolux/paroleitaliane/2951524b6d5b67986f542937cef16a54af63ff84/paroleitaliane/60000_parole_italiane.txt",
         "parole-italiane-60000.txt", 566055L,
         "749d665468746bca5fff3e3a650f04f010c31fcf", "git-blob-sha1"
