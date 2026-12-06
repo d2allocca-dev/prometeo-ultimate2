@@ -60,6 +60,8 @@ fun PrometeoApp(
     var smartHomeEndpoint by remember { mutableStateOf(PlatformStore.get("integration.smarthome") ?: "") }
     val aiEndpointValid = isSecureAiEndpoint(aiEndpoint)
     var offlineMode by remember { mutableStateOf(PlatformStore.get("offline") != "false") }
+    var visualMode by remember { mutableStateOf(PlatformStore.get("visual.mode") ?: "face") }
+    var entityGender by remember { mutableStateOf(PlatformStore.get("entity.gender") ?: "neutral") }
 
     SideEffect {
         PlatformStore.put("initialized", initialized.toString())
@@ -69,6 +71,8 @@ fun PrometeoApp(
         PlatformStore.put("notes", pack(notes))
         PlatformStore.put("tasks", pack(tasks.map { it.first + "|" + if (it.second) "1" else "0" }))
         PlatformStore.put("offline", offlineMode.toString())
+        PlatformStore.put("visual.mode", visualMode)
+        PlatformStore.put("entity.gender", entityGender)
         PlatformStore.put("aiEndpoint", aiEndpoint.trim())
         PlatformStore.put("cosmo.ownerEmail", cosmoOwnerEmail.trim())
         PlatformStore.put("cosmo.cloudEndpoint", cosmoCloudEndpoint.trim())
@@ -130,7 +134,7 @@ fun PrometeoApp(
                 ) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 12.dp)) {
                         when (page) {
-                            Page.HOME -> HomePage(assistantName, userName, aiEndpointValid, offlineMode, adaptiveSummary, buildLabel) { page = it }
+                            Page.HOME -> HomePage(assistantName, userName, aiEndpointValid, offlineMode, adaptiveSummary, buildLabel, visualMode, entityGender, { visualMode = it }) { page = it }
                             Page.CHAT -> ChatPage(assistantName, chat, message, { message = it }, { text ->
                                 if (text.isNotBlank()) {
                                     val storedSalt = PlatformStore.get("private.salt")
@@ -153,7 +157,7 @@ fun PrometeoApp(
                             Page.NOTES -> NotesPage(notes, noteDraft, { noteDraft = it }, { if (noteDraft.isNotBlank()) { notes = notes + noteDraft.trim(); noteDraft = "" } }, { notes = notes - it })
                             Page.TASKS -> TasksPage(tasks, taskDraft, { taskDraft = it }, { if (taskDraft.isNotBlank()) { tasks = tasks + (taskDraft.trim() to false); taskDraft = "" } }, { index -> tasks = tasks.mapIndexed { i, item -> if (i == index) item.first to !item.second else item } }, { index -> tasks = tasks.filterIndexed { i, _ -> i != index } })
                             Page.MODULES -> ModulesPage()
-                            Page.SETTINGS -> SettingsPage(assistantName, { assistantName = it }, aiEndpoint, { aiEndpoint = it }, offlineMode, { offlineMode = it }, { initialized = false; awakened = false }, onOpenDataManager, onOpenResourceCenter)
+                            Page.SETTINGS -> SettingsPage(assistantName, { assistantName = it }, aiEndpoint, { aiEndpoint = it }, offlineMode, { offlineMode = it }, visualMode, { visualMode = it }, entityGender, { entityGender = it }, { initialized = false; awakened = false }, onOpenDataManager, onOpenResourceCenter)
                             Page.PRIVATE_SETUP -> PrivateSetupPage(
                                 secretInput, { secretInput = it }, secretConfirm, { secretConfirm = it },
                                 credentialUser, { credentialUser = it }, credentialPassword, { credentialPassword = it }, secretError,
@@ -213,7 +217,7 @@ fun PrometeoApp(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun HomePage(name: String, user: String, configured: Boolean, offline: Boolean, adaptiveSummary: String, buildLabel: String, navigate: (Page) -> Unit) {
+@Composable private fun HomePage(name: String, user: String, configured: Boolean, offline: Boolean, adaptiveSummary: String, buildLabel: String, visualMode: String, entityGender: String, setVisualMode: (String) -> Unit, navigate: (Page) -> Unit) {
     val accent = androidx.compose.ui.graphics.Color(0xFF29C7FF)
     val muted = androidx.compose.ui.graphics.Color(0xFF9BCDEB)
     Column(
@@ -235,7 +239,17 @@ fun PrometeoApp(
                 Spacer(Modifier.height(4.dp))
                 Text(if (user.isBlank()) "Ciao" else "Ciao, $user", style = MaterialTheme.typography.headlineMedium)
                 Text("Come posso aiutarti oggi?", style = MaterialTheme.typography.titleMedium, color = muted)
-                Text("〰  🎙  〰", style = MaterialTheme.typography.displaySmall, color = accent)
+                EntityVisualizer(visualMode, entityGender)
+                Text(
+                    when (visualMode) { "boot" -> "BOOT OLOGRAFICO"; "orb" -> "NUCLEO ENERGETICO"; else -> "VOLTO OLOGRAFICO · ${entityGender.uppercase()}" },
+                    style = MaterialTheme.typography.labelMedium, color = accent
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("face" to "Volto", "boot" to "Boot", "orb" to "Sfera").forEach { (mode, label) ->
+                        if (visualMode == mode) Button(onClick = { setVisualMode(mode) }, modifier = Modifier.weight(1f)) { Text(label) }
+                        else OutlinedButton(onClick = { setVisualMode(mode) }, modifier = Modifier.weight(1f)) { Text(label) }
+                    }
+                }
                 Button(onClick = { navigate(Page.CHAT) }, modifier = Modifier.fillMaxWidth()) {
                     Text("🎙  Apri assistente")
                 }
@@ -390,13 +404,30 @@ fun PrometeoApp(
     }
 }
 
-@Composable private fun SettingsPage(name: String, setName: (String) -> Unit, endpoint: String, setEndpoint: (String) -> Unit, offline: Boolean, setOffline: (Boolean) -> Unit, reset: () -> Unit, openDataManager: () -> Unit, openResourceCenter: () -> Unit) {
+@Composable private fun SettingsPage(name: String, setName: (String) -> Unit, endpoint: String, setEndpoint: (String) -> Unit, offline: Boolean, setOffline: (Boolean) -> Unit, visualMode: String, setVisualMode: (String) -> Unit, entityGender: String, setEntityGender: (String) -> Unit, reset: () -> Unit, openDataManager: () -> Unit, openResourceCenter: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Impostazioni", style = MaterialTheme.typography.titleLarge)
         OutlinedTextField(name, setName, modifier = Modifier.fillMaxWidth(), label = { Text("Nome assistente") })
         Text("Collegamento AI", style = MaterialTheme.typography.titleMedium)
         OutlinedTextField(endpoint, setEndpoint, modifier = Modifier.fillMaxWidth(), label = { Text("Endpoint del servizio AI (HTTPS)") }, supportingText = { Text("Non inserire chiavi API qui. Le credenziali devono essere gestite da un backend sicuro.") })
         Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(offline, setOffline); Text("Preferisci modalità offline") }
+        HorizontalDivider()
+        Text("Aspetto dell'entità", style = MaterialTheme.typography.titleMedium)
+        Text("Scegli quale visualizzazione mostrare nella dashboard.")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("face" to "Volto", "boot" to "Boot", "orb" to "Sfera").forEach { (mode, label) ->
+                if (visualMode == mode) Button(onClick = { setVisualMode(mode) }, modifier = Modifier.weight(1f)) { Text(label) }
+                else OutlinedButton(onClick = { setVisualMode(mode) }, modifier = Modifier.weight(1f)) { Text(label) }
+            }
+        }
+        Text("Genere del volto", style = MaterialTheme.typography.titleSmall)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("female" to "Femminile", "male" to "Maschile", "neutral" to "Neutro").forEach { (gender, label) ->
+                if (entityGender == gender) Button(onClick = { setEntityGender(gender) }, modifier = Modifier.weight(1f)) { Text(label) }
+                else OutlinedButton(onClick = { setEntityGender(gender) }, modifier = Modifier.weight(1f)) { Text(label) }
+            }
+        }
+        Text("Il volto usa esclusivamente la scelta esplicita dell'utente. Il movimento oculare e le espressioni sono animazioni locali; nessuna fotocamera viene attivata.", style = MaterialTheme.typography.bodySmall)
         Text(if (isSecureAiEndpoint(endpoint)) "Formato HTTPS presente; collegamento e autenticazione non verificati." else "Nessun endpoint HTTPS valido impostato.", style = MaterialTheme.typography.bodySmall)
         Text("La selezione non crea da sola un collegamento AI. Per l'uso reale serve un backend autenticato, TLS, gestione segreti lato server e autorizzazioni.", style = MaterialTheme.typography.bodySmall)
         HorizontalDivider()
