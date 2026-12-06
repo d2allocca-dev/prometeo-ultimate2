@@ -59,13 +59,22 @@ def test_only_zeus_can_grant_cosmo_exception_to_admin():
     ade_headers = {"Authorization": f"Bearer {ade_token}"}
     zeus_headers = {"Authorization": f"Bearer {zeus_token}"}
 
-    # An approved ADMIN still cannot enter COSMO until ZEUS explicitly grants the exception.
+    # An approved ADMIN still cannot enter COSMO or administer users by default.
     assert client.get("/v1/cosmo", headers=admin_headers).status_code == 403
+    assert client.get("/v1/admin/users", headers=admin_headers).status_code == 403
     assert client.post(
         "/v1/admin/cosmo-approval",
         headers=ade_headers,
         json={"user_id": admin_id, "approved": True},
     ).status_code == 403
+    # ADE can manage ordinary admin accounts, but this must clear any COSMO exception.
+    assign = client.post(
+        "/v1/admin/assign",
+        headers=ade_headers,
+        json={"user_id": admin_id, "role": "ADMIN", "approved": True},
+    )
+    assert assign.status_code == 200
+    assert client.get("/v1/cosmo", headers=admin_headers).status_code == 403
     grant = client.post(
         "/v1/admin/cosmo-approval",
         headers=zeus_headers,
