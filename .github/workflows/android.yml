@@ -13,6 +13,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Run shared unit tests
+        run: gradle :shared:allTests
       - name: Build Prometeo and Evolution
         run: gradle :androidApp:assembleDebug :evolutionApp:assembleDebug
       - name: Create complete delivery package
