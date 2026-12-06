@@ -19,6 +19,11 @@ class SelfEvolutionGuardTest {
     @Test fun sourcePatchNeedsPassingTestsAndRollback() {
         assertEquals(EvolutionDecision.REQUIRE_TESTS, SelfEvolutionGuard.evaluate(request(tested = false)))
         assertEquals(EvolutionDecision.REQUIRE_ROLLBACK_SNAPSHOT, SelfEvolutionGuard.evaluate(request(rollback = false)))
+        assertEquals(
+            EvolutionDecision.REQUIRE_TESTS,
+            SelfEvolutionGuard.evaluate(request(tested = false, rollback = false)),
+            "Test non superati hanno priorità rispetto alla richiesta di snapshot"
+        )
     }
     @Test fun securityAndBuildFilesAreNeverSelfEditable() {
         assertEquals(EvolutionDecision.DENY, SelfEvolutionGuard.evaluate(request(
