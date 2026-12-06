@@ -69,6 +69,7 @@ class ResourceCenterActivity : ComponentActivity() {
         }
         receiverRegistered = true
         status = getSharedPreferences("knowledge_resources", MODE_PRIVATE).getString("status", status) ?: status
+        verifyExistingDownloads()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF29C7FF))) {
                 var confirmQueue by remember { mutableStateOf(false) }
@@ -128,6 +129,7 @@ class ResourceCenterActivity : ComponentActivity() {
             saveStatus()
             return
         }
+        if (target.exists()) target.delete()
         val request = DownloadManager.Request(Uri.parse(resource.url))
             .setTitle(resource.title)
             .setDescription("PROMETEO · download verificato")
@@ -185,6 +187,20 @@ class ResourceCenterActivity : ComponentActivity() {
         }
         val actual = digest.digest().joinToString("") { "%02x".format(it) }
         return actual.equals(resource.expectedHash, ignoreCase = true)
+    }
+
+    private fun verifyExistingDownloads() {
+        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
+        val verified = listOf(dictionary, model).filter { resource ->
+            val file = File(dir, resource.fileName)
+            if (!file.exists()) false
+            else if (verifyFile(file, resource)) true
+            else { file.delete(); false }
+        }
+        if (verified.isNotEmpty()) {
+            status = "Risorse già scaricate e verificate: " + verified.joinToString(", ") { it.title }
+            saveStatus()
+        }
     }
 
     private fun saveStatus() { getSharedPreferences("knowledge_resources", MODE_PRIVATE).edit().putString("status", status).apply() }
