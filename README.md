@@ -1,38 +1,36 @@
 # PROMETEO ULTIMATE — progetto principale
 
-Questa è la radice ufficiale del progetto Gradle. Aprire **questa cartella** in Android Studio: non aprire la sottocartella `pom 0.12.0` come progetto indipendente.
+Questa è la radice ufficiale del progetto Gradle. Aprire **questa cartella** in Android Studio.
 
 ## Moduli
-- `:androidApp` — PROMETEO ULTIMATE per Android.
-- `:evolutionApp` — PROMETEO EVOLUTION, app Android separata.
-- `:shared` — logica e componenti condivisi.
+- `:androidApp` — PROMETEO ULTIMATE.
+- `:evolutionApp` — PROMETEO EVOLUTION, app separata.
+- `:shared` — logica e dati comuni.
 - `:desktopApp` — modulo desktop di supporto.
 
-I sorgenti e la documentazione di prodotto sono conservati in `pom 0.12.0/`; il progetto Gradle principale li include direttamente da lì.
+I sorgenti di prodotto sono in `pom 0.12.0/`; la radice Gradle li include direttamente.
 
-## Compilazione
+## Build
 Requisiti: JDK 17, Android SDK 35 e Gradle 8.9.
 
-Da Android Studio: aprire la radice del repository e attendere Gradle Sync.
-
-Da terminale:
 ```bash
 gradle :shared:allTests :androidApp:assembleDebug :evolutionApp:assembleDebug
 ```
 
-Gli APK vengono prodotti in:
-- `pom 0.12.0/androidApp/build/outputs/apk/debug/androidApp-debug.apk`
-- `pom 0.12.0/evolutionApp/build/outputs/apk/debug/evolutionApp-debug.apk`
+GitHub Actions è manuale e non parte a ogni modifica. Il workflow esegue i test condivisi, genera PROMETEO, EVOLUTION e un pacchetto rollback dal commit stabile precedente. I versionCode vengono calcolati dal timestamp di compilazione; il rollback usa un valore successivo all'APK principale.
 
-## Versioni sorgente
-- PROMETEO ULTIMATE: 0.12.2 (versionCode 11)
-- PROMETEO EVOLUTION: 1.0.2 (versionCode 3)
+## Aggiornamenti e conservazione dati
+ApplicationId PROMETEO: `it.prometeo.ultimate`.
+ApplicationId EVOLUTION: `it.prometeo.evolution`.
 
-La prossima build deve essere generata dal commit più recente di `main`. Le APK precedenti non contengono le modifiche successive.
+Android conserva i dati durante un aggiornamento compatibile se applicationId e firma digitale coincidono e il versionCode non diminuisce. Per rendere le build GitHub aggiornabili tra esecuzioni diverse, configurare i quattro Actions Secrets descritti in `pom 0.12.0/docs/INSTALLAZIONE_AGGIORNAMENTI_DOWNGRADE.md`. Senza secrets vengono prodotti APK debug di test e non è garantita la firma stabile.
 
-## Stato funzionale
-Sono presenti dashboard, chat locale deterministica, note, attività, preferenze, rilevamento hardware, area COSMO locale di sviluppo e companion EVOLUTION con import/export JSON locale. Il gate di auto-evoluzione è una policy di controllo: non esegue patch né modifica il codice dell'APK installato. I profili visuali sono modelli dati, non ancora un selettore grafico completo con importazione e rendering di immagini/GIF.
+Nell'app PROMETEO sono disponibili backup/ripristino selettivo e accesso alle release rollback. Il backup include note, attività, chat, ORACLE e preferenze non sensibili; esclude credenziali, endpoint e hash di accesso.
 
-Non considerare operative AI generativa, LLM offline, autenticazione COSMO server-side, sincronizzazione o integrazioni DJI/D-Flight/domotica finché non vengono implementate e verificate con servizi e dispositivi reali.
+## Biblioteca di conoscenza
+La schermata Impostazioni permette di scaricare un lessico italiano MIT e un modello Qwen GGUF Apache 2.0, entrambi con checksum e download Wi-Fi-only. Il catalogo Wikimedia consente di scegliere dump enciclopedici di grandi dimensioni. Il runtime llama.cpp Android non è ancora collegato: il download del modello non attiva da solo l'inferenza.
 
-Non inserire password, token, chiavi API o credenziali nel repository o negli APK.
+## Stato reale delle funzioni
+La chat corrente usa ancora funzioni locali deterministiche. Non dichiarare attive AI generativa, LLM offline, autenticazione COSMO server-side, sincronizzazione o integrazioni DJI/D-Flight/domotica finché non vengono implementate e verificate su dispositivi e servizi reali.
+
+Non inserire password, token, chiavi API o chiavi di firma nel repository o negli APK.
