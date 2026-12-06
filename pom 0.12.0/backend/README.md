@@ -16,6 +16,6 @@ Never expose this service directly to the internet without HTTPS termination, fi
 - ADE and Poseidone can approve/revoke ordinary admins but cannot appoint masters or revoke ZEUS/delegates.
 - ZEUS alone can change system configuration and appoint/revoke delegates.
 - COSMO is restricted to ZEUS and explicitly ZEUS-approved admins. The exception is managed only through `POST /v1/admin/cosmo-approval`; ADE/Poseidone may approve ordinary accounts but cannot grant COSMO access. Any role/approval change clears a previous COSMO exception.
-- Access tokens are short-lived and sessions are revocable; TOTP is required for login.
+- Access tokens are short-lived and sessions are revocable; TOTP is required for login. Role/approval changes revoke existing sessions so old tokens cannot retain or inherit privileges.
 - ORACLE records are isolated per user; configuration sync is restricted to masters.
 - This backend does not yet implement provider OAuth flows for Google Home/Alexa/eWeLink/Sonoff, a local LLM runtime, or an automatic Evolution pairing flow. No fake connected status is exposed.
