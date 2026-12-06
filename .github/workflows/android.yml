@@ -1,6 +1,8 @@
 name: Build Android APKs
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,42 +15,89 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Prepare persistent Android signing key
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/ci-signing.jks"
+            test -s "$GITHUB_WORKSPACE/ci-signing.jks"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Signing secrets not configured. This run will produce debug-only APKs that are not guaranteed to update APKs from other runs."
+          fi
       - name: Run shared unit tests
         run: gradle :shared:allTests
-      - name: Build Prometeo and Evolution
-        run: gradle :androidApp:assembleDebug :evolutionApp:assembleDebug
+      - name: Build current Prometeo and Evolution
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/ci-signing.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p delivery/apk
+          if [ "${{ steps.signing.outputs.available }}" = "true" ]; then
+            gradle :androidApp:assembleRelease :evolutionApp:assembleRelease
+            cp "pom 0.12.0/androidApp/build/outputs/apk/release/androidApp-release.apk" delivery/apk/Prometeo-Ultimate.apk
+            cp "pom 0.12.0/evolutionApp/build/outputs/apk/release/evolutionApp-release.apk" delivery/apk/Prometeo-Evolution.apk
+          else
+            gradle :androidApp:assembleDebug :evolutionApp:assembleDebug
+            cp "pom 0.12.0/androidApp/build/outputs/apk/debug/androidApp-debug.apk" delivery/apk/Prometeo-Ultimate.apk
+            cp "pom 0.12.0/evolutionApp/build/outputs/apk/debug/evolutionApp-debug.apk" delivery/apk/Prometeo-Evolution.apk
+          fi
+      - name: Checkout previous stable source for rollback package
+        uses: actions/checkout@v4
+        with:
+          ref: 0dbf1e03f7edc07cb4c753ecce0d9b27f9cbc07f
+          path: rollback-src
+      - name: Build rollback APK with forward version code
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/ci-signing.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cp "pom 0.12.0/androidApp/build.gradle.kts" "rollback-src/pom 0.12.0/androidApp/build.gradle.kts"
+          ROLLBACK_CODE=$((100000 + GITHUB_RUN_NUMBER * 10 + 2))
+          if [ "${{ steps.signing.outputs.available }}" = "true" ]; then
+            gradle -p rollback-src :androidApp:assembleRelease -PprometeoVersionCode="$ROLLBACK_CODE" -PprometeoVersionName="0.12.rollback.$GITHUB_RUN_NUMBER"
+            cp "rollback-src/pom 0.12.0/androidApp/build/outputs/apk/release/androidApp-release.apk" delivery/apk/Prometeo-Rollback.apk
+          else
+            gradle -p rollback-src :androidApp:assembleDebug -PprometeoVersionCode="$ROLLBACK_CODE" -PprometeoVersionName="0.12.rollback.$GITHUB_RUN_NUMBER"
+            cp "rollback-src/pom 0.12.0/androidApp/build/outputs/apk/debug/androidApp-debug.apk" delivery/apk/Prometeo-Rollback.apk
+          fi
       - name: Create complete delivery package
         run: |
-          mkdir -p release/Prometeo_Ultimate
-          git archive HEAD | tar -x -C release/Prometeo_Ultimate
           mkdir -p release/Prometeo_Ultimate/APK
-          cp "pom 0.12.0/androidApp/build/outputs/apk/debug/androidApp-debug.apk" release/Prometeo_Ultimate/APK/Prometeo-Ultimate-debug.apk
-          cp "pom 0.12.0/evolutionApp/build/outputs/apk/debug/evolutionApp-debug.apk" release/Prometeo_Ultimate/APK/Prometeo-Evolution-debug.apk
-          cat > release/Prometeo_Ultimate/LEGGIMI.txt <<'EOF'
+          git archive HEAD | tar -x -C release/Prometeo_Ultimate
+          cp delivery/apk/*.apk release/Prometeo_Ultimate/APK/
+          cat > release/Prometeo_Ultimate/LEGGIMI.txt <<EOF
           PROMETEO ULTIMATE - PACCHETTO COMPLETO
-          
-          Contenuto:
-          - Codice sorgente completo del repository al commit compilato.
-          - APK debug di Prometeo Ultimate.
-          - APK debug di Prometeo Evolution.
-          - Backend COSMO e configurazione di esempio.
-          
-          Compilazione:
-          Aprire la cartella principale del repository con Android Studio oppure usare Gradle 8.9 e JDK 17.
-          Moduli Android: :androidApp e :evolutionApp.
-          
-          Sicurezza:
-          Gli APK sono build debug e non sono firmati per distribuzione Play Store.
-          Il backend COSMO è sorgente pronto per configurazione e deployment, non è già pubblicato online.
-          Prima di esporlo su Internet configurare segreti unici, HTTPS, rate limiting e verifiche di sicurezza.
-          Non inserire chiavi API o password nel repository o negli APK.
-          
-          Nota:
-          Questo pacchetto corrisponde al branch main del repository.
-          Non sostituisce il progetto sorgente dell'APK esterno analizzato in precedenza, che risultava differente.
+          Commit: $GITHUB_SHA
+          Build: $GITHUB_RUN_NUMBER
+          Contiene sorgenti, APK Prometeo, APK Evolution e APK rollback.
+          Il pacchetto rollback contiene il codice stabile precedente ma un versionCode progressivo per consentire l'installazione come aggiornamento.
+          Tutti gli APK installabili come aggiornamento devono essere firmati con la stessa chiave persistente.
+          Se questa esecuzione non ha i signing secrets, gli APK sono debug e non è garantita la compatibilità di aggiornamento tra esecuzioni.
+          Il modello Qwen e il vocabolario vengono scaricati dall'app solo su richiesta, da fonti HTTPS e con checksum.
+          Il download del modello non attiva da solo il motore di inferenza.
           EOF
           cd release
           zip -qr ../Prometeo_Ultimate_Pacchetto_Completo.zip Prometeo_Ultimate
+      - name: Publish signed update and rollback release
+        if: steps.signing.outputs.available == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="prometeo-build-$GITHUB_RUN_NUMBER"
+          gh release create "$TAG" delivery/apk/Prometeo-Ultimate.apk delivery/apk/Prometeo-Evolution.apk delivery/apk/Prometeo-Rollback.apk \
+            --title "Prometeo build $GITHUB_RUN_NUMBER" \
+            --notes "Build firmata. Prometeo-Rollback.apk ripristina il codice stabile precedente come aggiornamento, mantenendo i dati locali."
       - name: Upload complete package
         uses: actions/upload-artifact@v4
         with:
@@ -58,12 +107,18 @@ jobs:
       - name: Upload Prometeo APK
         uses: actions/upload-artifact@v4
         with:
-          name: prometeo-ultimate-debug
-          path: "pom 0.12.0/androidApp/build/outputs/apk/debug/androidApp-debug.apk"
+          name: prometeo-ultimate-apk
+          path: delivery/apk/Prometeo-Ultimate.apk
           if-no-files-found: error
       - name: Upload Evolution APK
         uses: actions/upload-artifact@v4
         with:
-          name: prometeo-evolution-debug
-          path: "pom 0.12.0/evolutionApp/build/outputs/apk/debug/evolutionApp-debug.apk"
+          name: prometeo-evolution-apk
+          path: delivery/apk/Prometeo-Evolution.apk
+          if-no-files-found: error
+      - name: Upload rollback APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: prometeo-rollback-apk
+          path: delivery/apk/Prometeo-Rollback.apk
           if-no-files-found: error
