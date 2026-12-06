@@ -46,6 +46,10 @@ class Simulation(unittest.TestCase):
         self.assertFalse(allows('ADE','GRANT_MASTER'))
         self.assertFalse(allows('POSEIDONE','GRANT_MASTER'))
         self.assertTrue(allows('ZEUS','GRANT_MASTER'))
+        self.assertFalse(allows('ADMIN','MANAGE_USERS'))
+        self.assertTrue(allows('ADE','MANAGE_USERS'))
+        self.assertTrue(allows('POSEIDONE','MANAGE_USERS'))
+        self.assertTrue(allows('ZEUS','MANAGE_USERS'))
     def test_endpoint_validation(self):
         self.assertTrue(secure_endpoint('https://api.example.com/v1/chat'))
         self.assertFalse(secure_endpoint('http://api.example.com'))
