@@ -81,6 +81,7 @@ class ResourceCenterActivity : ComponentActivity() {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(dictionary.title, style = MaterialTheme.typography.titleMedium)
                                 Text(dictionary.description, style = MaterialTheme.typography.bodySmall)
+                                Text("Attribuzione: Marco Baroni ed Eros Zanchetta, SLI-IACOBUCCI Lab, Università di Bologna.", style = MaterialTheme.typography.bodySmall)
                                 Button(onClick = { enqueue(dictionary) }, modifier = Modifier.fillMaxWidth()) { Text("Scarica vocabolario") }
                             }
                         }
