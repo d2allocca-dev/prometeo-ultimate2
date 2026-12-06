@@ -62,7 +62,10 @@ class ResourceCenterActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val filter = IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE)
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(downloadReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        else @Suppress("DEPRECATION") registerReceiver(downloadReceiver, filter)
+        else {
+            @Suppress("DEPRECATION")
+            registerReceiver(downloadReceiver, filter)
+        }
         receiverRegistered = true
         status = getSharedPreferences("knowledge_resources", MODE_PRIVATE).getString("status", status) ?: status
         setContent {
@@ -110,7 +113,8 @@ class ResourceCenterActivity : ComponentActivity() {
 
     private fun enqueue(resource: KnowledgeResource) {
         if (!resource.url.startsWith("https://")) { status = "URL non sicuro: download rifiutato"; return }
-        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+        if (dir == null) { status = "Memoria esterna app non disponibile"; saveStatus(); return }
         val target = File(dir, resource.fileName)
         if (target.exists() && verifyFile(target, resource)) {
             status = "${resource.title}: già presente e verificato"
@@ -147,7 +151,7 @@ class ResourceCenterActivity : ComponentActivity() {
         val fileName = prefs.getString("file.$id", null) ?: return
         val resourceId = prefs.getString("resource.$id", null)
         val resource = when (resourceId) { dictionary.id -> dictionary; model.id -> model; else -> null } ?: return
-        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: filesDir
+        val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
         val file = File(dir, fileName)
         if (verifyFile(file, resource)) status = "${resource.title}: download completato e checksum verificato."
         else { file.delete(); status = "${resource.title}: verifica checksum fallita. File eliminato." }
