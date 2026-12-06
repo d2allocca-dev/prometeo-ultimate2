@@ -2,10 +2,10 @@
 
 ## Repository e workflow
 - Branch di riferimento: `main`.
-- Ultimo commit verificato prima di questa revisione: `af5b375bc80d97a9b631d17218151b8f30cdc3da`.
+- Commit della revisione integrata: `17da4d58be0434da911bbda57e9c8ba863da0434`.
 - Progetto Gradle unico nella radice; moduli Android PROMETEO, EVOLUTION, shared e desktop.
-- I due workflow precedenti vengono accorpati in un unico workflow manuale: **Prometeo Ultimate - Quality & Build**.
-- La nuova pipeline includerà pytest backend, test Kotlin condivisi, compilazione Desktop, build di entrambi gli APK, rollback quando disponibile e ZIP completo.
+- I due workflow precedenti sono stati accorpati in un unico workflow manuale: **Prometeo Ultimate - Quality & Build** (`.github/workflows/prometeo.yml`).
+- La pipeline esegue pytest backend, test Kotlin condivisi, compilazione Desktop, build di entrambi gli APK, rollback quando disponibile e ZIP completo.
 - Il workflow non viene avviato automaticamente: attendere il comando Run dell'utente.
 
 ## Modifiche visuali già presenti nel codice
@@ -39,7 +39,7 @@
 
 ## Verifiche e build
 - Una precedente build verde è associata al commit `0dbf1e03f7edc07cb4c753ecce0d9b27f9cbc07f`, precedente alle modifiche del visualizzatore.
-- Il commit `af5b375` non ha ancora una build aggiornata verificata.
+- Il commit `17da4d5` non ha ancora una build aggiornata verificata.
 - La revisione del codice e del workflow non equivale a compilazione: la verifica definitiva di Gradle, pytest e APK sarà data dalla nuova run manuale.
 - Nessun APK viene dichiarato pronto o installabile finché la run unificata non termina con successo e gli artifact non vengono controllati.
 

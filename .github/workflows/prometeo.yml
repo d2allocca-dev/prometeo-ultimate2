@@ -190,7 +190,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="prometeo-build-$GITHUB_RUN_NUMBER"
+          TAG="prometeo-ultimate-$GITHUB_RUN_ID"
           ASSETS=(delivery/apk/Prometeo-Ultimate.apk delivery/apk/Prometeo-Evolution.apk)
           if [ -f delivery/apk/Prometeo-Rollback.apk ]; then
             ASSETS+=(delivery/apk/Prometeo-Rollback.apk)
