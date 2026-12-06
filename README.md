@@ -28,7 +28,7 @@ Android conserva i dati durante un aggiornamento compatibile se applicationId e 
 Nell'app PROMETEO sono disponibili backup/ripristino selettivo e accesso alle release rollback. Il backup include note, attività, chat, ORACLE e preferenze non sensibili; esclude credenziali, endpoint e hash di accesso.
 
 ## Biblioteca di conoscenza
-La schermata Impostazioni permette di scaricare un lessico Morph-it! derivato dall'Università di Bologna, un archivio definizioni Wiktionary CC BY-SA 4.0 e un modello Qwen GGUF Apache 2.0, entrambi con checksum e download Wi-Fi-only. Il catalogo Wikimedia consente di scegliere dump enciclopedici di grandi dimensioni. Il runtime llama.cpp Android non è ancora collegato: il download del modello non attiva da solo l'inferenza.
+La schermata Impostazioni permette di scaricare un lessico Morph-it! derivato dall'Università di Bologna, un archivio definizioni Wiktionary CC BY-SA 4.0 e un modello Qwen GGUF Apache 2.0, entrambi con checksum e download Wi-Fi-only. Il catalogo Wikimedia consente di scegliere dump enciclopedici di grandi dimensioni. Il runtime llama.cpp Android non è ancora collegato: il download del modello non attiva da solo l'inferenza. L'archivio Wiktionary è scaricabile ma non ancora indicizzato per le risposte della chat.
 
 ## Stato reale delle funzioni
 La chat corrente usa ancora funzioni locali deterministiche. Non dichiarare attive AI generativa, LLM offline, autenticazione COSMO server-side, sincronizzazione o integrazioni DJI/D-Flight/domotica finché non vengono implementate e verificate su dispositivi e servizi reali.
