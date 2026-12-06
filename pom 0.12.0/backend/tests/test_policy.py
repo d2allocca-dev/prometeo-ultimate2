@@ -67,14 +67,28 @@ def test_only_zeus_can_grant_cosmo_exception_to_admin():
         headers=ade_headers,
         json={"user_id": admin_id, "approved": True},
     ).status_code == 403
-    # ADE can manage ordinary admin accounts, but this must clear any COSMO exception.
-    assign = client.post(
+    # Repeating the same role/approval must not let ADE revoke a ZEUS-only exception.
+    unchanged = client.post(
         "/v1/admin/assign",
         headers=ade_headers,
         json={"user_id": admin_id, "role": "ADMIN", "approved": True},
     )
-    assert assign.status_code == 200
-    assert client.get("/v1/cosmo", headers=admin_headers).status_code == 403
+    assert unchanged.status_code == 200
+    assert client.get("/v1/cosmo", headers=admin_headers).status_code == 200
+
+    # A real role change revokes old sessions and clears the exception.
+    changed = client.post(
+        "/v1/admin/assign",
+        headers=ade_headers,
+        json={"user_id": admin_id, "role": "USER", "approved": True},
+    )
+    assert changed.status_code == 200
+    assert client.get("/v1/cosmo", headers=admin_headers).status_code == 401
+    refresh = SessionLocal()
+    refreshed_admin = refresh.get(User, admin_id)
+    refreshed_token = token_for(refresh, refreshed_admin)
+    refresh.close()
+    assert client.get("/v1/cosmo", headers={"Authorization": f"Bearer {refreshed_token}"}).status_code == 403
     grant = client.post(
         "/v1/admin/cosmo-approval",
         headers=zeus_headers,
