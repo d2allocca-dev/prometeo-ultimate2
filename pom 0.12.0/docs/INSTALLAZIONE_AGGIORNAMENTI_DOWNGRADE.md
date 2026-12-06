@@ -35,6 +35,18 @@ Se una versione già installata è stata firmata con una chiave diversa o tempor
 
 Non è possibile ricavare dal nuovo APK una chiave privata persa di una vecchia build.
 
+### Migrazione se la firma precedente non è più disponibile
+Se la vecchia app è una build debug e Android rifiuta l'aggiornamento per firma diversa, prima di disinstallarla si può tentare un'esportazione tecnica dei dati da un computer con ADB. Il comando funziona solo se il vecchio APK è debuggable e il dispositivo autorizza il computer:
+
+```bash
+adb devices
+adb exec-out run-as it.prometeo.ultimate cat shared_prefs/prometeo_local_v1.xml > prometeo_local_v1.xml
+```
+
+Conservare il file XML sul computer. Installare la nuova versione firmata solo dopo avere verificato che il file esista e abbia dimensione non nulla; quindi aprire PROMETEO > Impostazioni > Backup, ripristino e downgrade e selezionare il file XML. L'importazione legge soltanto le chiavi dati consentite e non importa frase segreta, password, hash, endpoint o integrazioni.
+
+Se `run-as` risponde che il pacchetto non è debuggable o non è accessibile, non disinstallare: questa via di migrazione non è disponibile e serve mantenere la firma originale per aggiornare in-place.
+
 ## VersionCode e pacchetto rollback
 Il versionCode viene ricavato dall'orario di compilazione in secondi. Il pacchetto rollback riceve un valore successivo a quello dell'APK principale della stessa esecuzione. La successiva build normale viene compilata più tardi e avrà un numero maggiore.
 
