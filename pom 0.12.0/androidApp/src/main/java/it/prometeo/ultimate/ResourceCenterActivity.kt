@@ -35,11 +35,11 @@ private data class KnowledgeResource(
 @OptIn(ExperimentalMaterial3Api::class)
 class ResourceCenterActivity : ComponentActivity() {
     private val dictionary = KnowledgeResource(
-        "it-words", "Vocabolario italiano · 60.000 parole",
-        "Lista lessicale UTF-8 · circa 566 KB · MIT del repository; alcune voci hanno provenienza non documentata",
-        "https://raw.githubusercontent.com/napolux/paroleitaliane/2951524b6d5b67986f542937cef16a54af63ff84/paroleitaliane/60000_parole_italiane.txt",
-        "parole-italiane-60000.txt", 566055L,
-        "749d665468746bca5fff3e3a650f04f010c31fcf", "git-blob-sha1"
+        "it-words", "Lessico italiano Morph-it! · 393.253 forme",
+        "4,66 MB · derivato da Morph-it! dell’Università di Bologna · CC BY-SA 2.0 / LGPL",
+        "https://raw.githubusercontent.com/FredrikBorgstrom/dict-it-it/e276fa3d2b4dc2b994e7862476bb7b403e33ec49/output/italian_it_it_morphit.txt",
+        "morph-it-italian-words.txt", 4660414L,
+        "5d34e06b5764c3b2423b2e6cde45907a93beaf6c", "git-blob-sha1"
     )
     private val model = KnowledgeResource(
         "qwen-05b", "Modello linguistico Qwen2.5 · 0.5B Q4_K_M",
@@ -104,7 +104,7 @@ class ResourceCenterActivity : ComponentActivity() {
                     AlertDialog(
                         onDismissRequest = { confirmQueue = false },
                         title = { Text("Conferma download") },
-                        text = { Text("Verranno messi in coda circa 492 MB di file. Il download avverrà solo su Wi-Fi. Vuoi procedere?") },
+                        text = { Text("Verranno messi in coda circa 496 MB di file. Il download avverrà solo su Wi-Fi. Vuoi procedere?") },
                         confirmButton = { TextButton(onClick = { confirmQueue = false; enqueue(dictionary); enqueue(model) }) { Text("Avvia") } },
                         dismissButton = { TextButton(onClick = { confirmQueue = false }) { Text("Annulla") } }
                     )
