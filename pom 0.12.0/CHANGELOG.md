@@ -53,3 +53,13 @@
 - Aggiunto probe Android nativo senza permessi speciali e senza invio di telemetria; la dashboard mostra il profilo hardware rilevato.
 - Aggiunti test comuni per dispositivi con poca RAM, dispositivi standard, risparmio energetico e dati hardware mancanti.
 - L'adattamento sceglie limiti e profili di esecuzione: non modifica fisicamente l'hardware e non installa da solo un modello AI.
+
+
+## 0.12.2 — consolidamento audit
+- Allineata la policy client di gestione utenti ai ruoli effettivamente autorizzati dal backend: ADMIN non può usare le API riservate a ZEUS/ADE/Poseidone.
+- Rimossa la possibilità di tentare di superare il gate MFA tramite il parametro query `allow_mfa_pending`; le sessioni MFA incomplete restano ammesse solo agli endpoint dedicati di enrollment.
+- Aggiunto test backend di regressione per il tentativo di bypass MFA.
+- Resa esplicita la priorità delle patch: percorso e file protetti → approvazione ZEUS → test superati → snapshot di rollback → autorizzazione.
+- Aggiunti test di coerenza della gerarchia dei ruoli e dell'ordine dei controlli.
+- Incrementate le versioni Android a PROMETEO 0.12.2 (versionCode 11) ed EVOLUTION 1.0.2 (versionCode 3), così da distinguere la prossima APK da quella già installata.
+- Precisato che il gate evolutivo non modifica il codice dell'APK e che i profili visuali non sono ancora collegati a un selettore/sfondo grafico.
