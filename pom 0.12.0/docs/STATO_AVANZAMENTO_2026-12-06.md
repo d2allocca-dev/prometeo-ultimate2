@@ -2,32 +2,40 @@
 
 ## Consolidamento repository
 - Branch di riferimento: `main`.
-- Progetto Gradle unico con configurazione nella radice del repository.
-- Moduli inclusi: Android PROMETEO, EVOLUTION, shared e desktop.
-- Sorgenti e documentazione conservati in `pom 0.12.0/`.
-- Workflow Android aggiornato per compilare dalla radice.
-- Versione PROMETEO 0.12.1 / versionCode 10.
-- Versione EVOLUTION 1.0.1 / versionCode 2.
-- Dashboard con identificatore visibile BUILD 0.12.1 · MAIN.
+- Progetto Gradle unico nella radice del repository.
+- Moduli: Android PROMETEO, EVOLUTION, shared e desktop.
+- Sorgenti e documentazione prodotto conservati in `pom 0.12.0/`.
+- Workflow Android e backend ad avvio manuale, non a ogni push.
+- Prossima versione sorgente PROMETEO 0.12.2 / versionCode 11.
+- Prossima versione sorgente EVOLUTION 1.0.2 / versionCode 3.
 
-## Funzioni già presenti nel codice
+## Risultati dell'audit
+- Rilevato che l'ultima APK disponibile era stata compilata da un commit precedente a sette commit presenti ora su `main`; per questo l'installazione non mostrava le modifiche recenti.
+- Corretto un possibile bypass MFA: il controllo dell'identità non accetta più il parametro query `allow_mfa_pending`. Le sessioni in attesa di MFA possono accedere soltanto agli endpoint dedicati di configurazione/conferma MFA.
+- Allineata la policy client di gestione utenti al backend: ADMIN non ha i privilegi di gestione riservati a ZEUS/ADE/Poseidone.
+- Resa esplicita la sequenza di autorizzazione delle patch: target consentito → approvazione ZEUS → test superati → snapshot rollback → autorizzazione.
+- Aggiunti test di regressione backend e test comuni per ruoli/priorità.
+- Corrette le etichette di versione visibili in PROMETEO ed EVOLUTION.
+
+## Funzioni presenti
 - Configurazione iniziale e attivazione esplicita dell'assistente.
 - Dashboard, chat locale deterministica, note, attività e impostazioni.
 - Preferenza offline e rilevamento/adattamento hardware.
-- Accesso COSMO locale di sviluppo, EFESTO e ORACLE con memoria locale.
-- App EVOLUTION separata con importazione configurazione.
-- Sorgenti backend COSMO e workflow CI.
+- Gate COSMO locale di sviluppo, EFESTO e ORACLE con memoria locale.
+- EVOLUTION separata con import/export JSON locale.
+- Backend COSMO con API di bootstrap, enrollment, login, MFA, ruoli, configurazioni, audit e memoria.
 
-## Da completare prima di una release operativa
-- Motore AI generativo e modello LLM offline.
-- Autenticazione e autorizzazione COSMO server-side, MFA, ruoli ZEUS/ADE/Poseidone, audit e revoca.
-- Deployment backend, enrollment e sincronizzazione sicura multi-dispositivo.
-- Integrazioni reali DJI/D-Flight, eWeLink/Sonoff, Google Home e Alexa.
-- Test funzionali e di compatibilità su tablet e altri dispositivi Android.
-- Firma release e distribuzione non-debug.
+## Parti ancora da completare
+- Collegamento reale della UI ai comandi PMT.EVO, con proposte di modifica, esecuzione isolata dei test, snapshot e rollback.
+- Applicazione sicura di aggiornamenti di moduli/configurazioni: l'APK Android installato non può riscrivere autonomamente il proprio codice firmato.
+- Selettore grafico, importazione immagine con permesso persistente, rendering sfondi statici e animati, profili e accessibilità.
+- Modello AI generativo e LLM offline.
+- Autenticazione server-side collegata all'app, deployment, enrollment e sincronizzazione sicura multi-dispositivo.
+- Integrazioni DJI/D-Flight, eWeLink/Sonoff, Google Home e Alexa.
+- Test funzionali su tablet/dispositivi reali, firma release e distribuzione non-debug.
 
-## Stato delle verifiche
-Le modifiche strutturali e ai sorgenti sono state registrate in `main`. Non dichiarare superata la build 0.12.1 finché il workflow GitHub Actions non termina con esito positivo. L'installazione e il controllo dell'interfaccia devono poi essere confermati sul dispositivo reale.
+## Stato verifiche/build
+L'ultima esecuzione GitHub Actions completata con successo era associata al commit precedente `0dbf1e0`, non ai sorgenti più recenti. La prossima APK deve essere compilata dal commit aggiornato di `main`. I test aggiunti non sono ancora dichiarati superati finché non viene eseguito il workflow manuale. Non sono stati effettuati test su dispositivo fisico.
 
 ## Istruzioni operative
-Aprire la **radice del repository** in Android Studio. Non aprire `pom 0.12.0/` come progetto Gradle autonomo. Per ottenere gli APK usare il workflow GitHub Actions `Build Android APKs`.
+Aprire la **radice del repository** in Android Studio. Non aprire `pom 0.12.0/` come progetto Gradle autonomo. Per la consegna, avviare una sola volta `Build Android APKs` al termine della sessione.
