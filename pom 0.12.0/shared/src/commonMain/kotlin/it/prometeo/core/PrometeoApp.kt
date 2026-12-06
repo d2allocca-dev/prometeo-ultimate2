@@ -242,7 +242,7 @@ fun PrometeoApp(platformName: String, adaptiveSummary: String = "Profilo hardwar
                     style = MaterialTheme.typography.labelSmall,
                     color = muted
                 )
-                Text("BUILD 0.12.1 · MAIN", style = MaterialTheme.typography.labelSmall, color = muted)
+                Text("BUILD 0.12.2 · MAIN", style = MaterialTheme.typography.labelSmall, color = muted)
             }
         }
         ElevatedCard(Modifier.fillMaxWidth()) {
