@@ -1,4 +1,4 @@
-# PROMETEO ULTIMATE 0.12.0-adaptive
+# PROMETEO ULTIMATE 0.12.1
 
 Applicazione **Android nativa** in Kotlin / Jetpack Compose, con progetto Gradle multi-modulo. Questa consegna è il pacchetto sorgente pronto per essere aperto in Android Studio o compilato tramite GitHub Actions; non contiene un APK già compilato.
 
@@ -13,7 +13,7 @@ Applicazione **Android nativa** in Kotlin / Jetpack Compose, con progetto Gradle
 - Workflow GitHub Actions per compilare e pubblicare l'APK debug come artifact.
 
 ## Avvio / compilazione
-Requisiti: JDK 17, Android SDK 35 e Gradle 8.9. Aprire la cartella del progetto in Android Studio e attendere la sincronizzazione Gradle. In alternativa, caricare il progetto in un repository GitHub e avviare il workflow `Build PROMETEO ULTIMATE APK` da Actions. L'artefatto viene pubblicato al termine della build.
+Requisiti: JDK 17, Android SDK 35 e Gradle 8.9. Aprire la cartella principale del repository in Android Studio e attendere la sincronizzazione Gradle. In alternativa, caricare il progetto in un repository GitHub e avviare il workflow `Build PROMETEO ULTIMATE APK` da Actions. L'artefatto viene pubblicato al termine della build.
 
 ## Configurazione proprietario
 Leggere `docs/CONFIGURAZIONE_PROPRIETARIO.md` prima di usare COSMO. I campi configurabili sono predisposti ma un endpoint inserito non equivale a un servizio collegato.
@@ -51,7 +51,7 @@ It is **not a finished production application** and no APK is included.
 - La build Gradle/Android e i test su dispositivi reali non sono stati eseguiti in questa sessione. GitHub Actions deve terminare con successo prima di considerare generato un APK.
 
 ### Build
-Open this directory in Android Studio, or upload its contents to the root of a new GitHub repository. GitHub Actions can be started from Actions → “PROMETEO ULTIMATE - Android APK” → Run workflow.
+Open the repository root in Android Studio, or upload its contents to the root of a new GitHub repository. GitHub Actions can be started from Actions → “PROMETEO ULTIMATE - Android APK” → Run workflow.
 Expected artifact name: `PROMETEO-ULTIMATE-debug-apk`.
 
 ### Security

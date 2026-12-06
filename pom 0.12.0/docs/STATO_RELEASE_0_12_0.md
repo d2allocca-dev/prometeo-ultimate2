@@ -18,3 +18,25 @@ Sorgenti Android/Kotlin con primo livello reale di adattamento hardware, dashboa
 
 ## Esito
 Questa release aggiunge e testa il livello adattivo hardware, ma NON è una release finale completa e non è corretto affermare che manchi soltanto l'APK. Il workflow GitHub è il prossimo controllo tecnico per validare compilazione e test Android.
+
+
+---
+
+# Aggiornamento consolidamento 0.12.1 — 6 dicembre 2026
+
+## Modifiche inserite in main
+- Spostato il punto di ingresso Gradle alla radice del repository: Android Studio deve aprire la cartella principale, non la sottocartella della versione.
+- I moduli Android, Evolution, shared e desktop restano organizzati in moduli distinti nello stesso progetto Gradle.
+- Workflow Android aggiornato per compilare dalla radice e seguire soltanto il branch principale.
+- Versione Prometeo aggiornata a 0.12.1 (versionCode 10); versione Evolution aggiornata a 1.0.1 (versionCode 2).
+- Aggiunta indicazione BUILD 0.12.1 · MAIN nella dashboard per riconoscere la build installata.
+
+## Stato non dichiarato come verificato
+Le modifiche sorgente sono state inserite; compilazione successiva, installazione e prova su dispositivo restano da confermare tramite GitHub Actions e test reale.
+
+## Funzioni ancora da completare
+- AI generativa reale e modello LLM offline.
+- Autenticazione COSMO server-side, MFA, ruoli e autorizzazioni effettive.
+- Backend cloud pubblicato e sincronizzazione multi-dispositivo.
+- Integrazioni operative DJI/D-Flight, eWeLink/Sonoff, Google Home e Alexa.
+- Test funzionali su tablet e altri dispositivi Android.

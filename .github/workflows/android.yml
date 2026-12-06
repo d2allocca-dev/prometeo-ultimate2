@@ -1,9 +1,12 @@
 name: Build Android APKs
 on:
   push:
-    branches: ["main", "upload-0.12.0-adaptive"]
+    branches: ["main"]
     paths:
       - "pom 0.12.0/**"
+      - "settings.gradle.kts"
+      - "build.gradle.kts"
+      - "gradle.properties"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 jobs:
@@ -19,7 +22,6 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: Build Prometeo and Evolution
-        working-directory: "pom 0.12.0"
         run: gradle :androidApp:assembleDebug :evolutionApp:assembleDebug
       - name: Create complete delivery package
         run: |
@@ -38,7 +40,7 @@ jobs:
           - Backend COSMO e configurazione di esempio.
           
           Compilazione:
-          Aprire la cartella "pom 0.12.0" con Android Studio oppure usare Gradle 8.9 e JDK 17.
+          Aprire la cartella principale del repository con Android Studio oppure usare Gradle 8.9 e JDK 17.
           Moduli Android: :androidApp e :evolutionApp.
           
           Sicurezza:
@@ -48,7 +50,7 @@ jobs:
           Non inserire chiavi API o password nel repository o negli APK.
           
           Nota:
-          Questo pacchetto corrisponde al branch upload-0.12.0-adaptive del repository.
+          Questo pacchetto corrisponde al branch main del repository.
           Non sostituisce il progetto sorgente dell'APK esterno analizzato in precedenza, che risultava differente.
           EOF
           cd release
