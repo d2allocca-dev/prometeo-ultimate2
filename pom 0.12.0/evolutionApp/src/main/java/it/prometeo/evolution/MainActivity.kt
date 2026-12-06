@@ -91,7 +91,7 @@ class MainActivity : ComponentActivity() {
                             }
                         }
                         Text(status, color = MaterialTheme.colorScheme.secondary)
-                        Text("Build 1.0.0 · impostazioni locali. La sincronizzazione automatica e la ricezione diretta di configurazioni da COSMO non sono attive in questa build.", style = MaterialTheme.typography.bodySmall)
+                        Text("Build 1.0.2 · impostazioni locali. La sincronizzazione automatica e la ricezione diretta di configurazioni da COSMO non sono attive in questa build.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
