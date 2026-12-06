@@ -41,6 +41,13 @@ class ResourceCenterActivity : ComponentActivity() {
         "morph-it-italian-words.txt", 4660414L,
         "5d34e06b5764c3b2423b2e6cde45907a93beaf6c", "git-blob-sha1"
     )
+    private val wiktionary = KnowledgeResource(
+        "wiktionary-it", "Dizionario italiano Wiktionary · 541.000 voci",
+        "Archivio JSONL compresso · circa 40 MB · CC BY-SA 4.0 · include definizioni e forme; indicizzazione locale da completare",
+        "https://raw.githubusercontent.com/povlabs/lexema-data/383118f64825ca1b5931df017929abb62b64bee4/source/it-extract.jsonl.gz",
+        "wiktionary-it-extract.jsonl.gz", 39890237L,
+        "0c432803c672aceccd48787eb64807c5366fdbd6796715c9a99e31c0024d5dcf", "sha256"
+    )
     private val model = KnowledgeResource(
         "qwen-05b", "Modello linguistico Qwen2.5 · 0.5B Q4_K_M",
         "GGUF quantizzato · circa 491 MB · licenza Apache 2.0. Il download non attiva ancora l'inferenza nell'app.",
@@ -87,6 +94,13 @@ class ResourceCenterActivity : ComponentActivity() {
                         }
                         ElevatedCard(Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(wiktionary.title, style = MaterialTheme.typography.titleMedium)
+                                Text(wiktionary.description, style = MaterialTheme.typography.bodySmall)
+                                Button(onClick = { enqueue(wiktionary) }, modifier = Modifier.fillMaxWidth()) { Text("Scarica dizionario con definizioni") }
+                            }
+                        }
+                        ElevatedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(model.title, style = MaterialTheme.typography.titleMedium)
                                 Text(model.description, style = MaterialTheme.typography.bodySmall)
                                 Button(onClick = { enqueue(model) }, modifier = Modifier.fillMaxWidth()) { Text("Scarica modello linguistico") }
@@ -105,7 +119,7 @@ class ResourceCenterActivity : ComponentActivity() {
                     AlertDialog(
                         onDismissRequest = { confirmQueue = false },
                         title = { Text("Conferma download") },
-                        text = { Text("Verranno messi in coda circa 496 MB di file. Il download avverrà solo su Wi-Fi. Vuoi procedere?") },
+                        text = { Text("Verranno messi in coda circa 536 MB di file. Il download avverrà solo su Wi-Fi. Vuoi procedere?") },
                         confirmButton = { TextButton(onClick = { confirmQueue = false; enqueue(dictionary); enqueue(model) }) { Text("Avvia") } },
                         dismissButton = { TextButton(onClick = { confirmQueue = false }) { Text("Annulla") } }
                     )
@@ -167,7 +181,7 @@ class ResourceCenterActivity : ComponentActivity() {
         val prefs = getSharedPreferences("knowledge_resources", MODE_PRIVATE)
         val fileName = prefs.getString("file.$id", null) ?: return
         val resourceId = prefs.getString("resource.$id", null)
-        val resource = when (resourceId) { dictionary.id -> dictionary; model.id -> model; else -> null } ?: return
+        val resource = when (resourceId) { dictionary.id -> dictionary; wiktionary.id -> wiktionary; model.id -> model; else -> null } ?: return
         val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
         val file = File(dir, fileName)
         if (verifyFile(file, resource)) status = "${resource.title}: download completato e checksum verificato."
@@ -192,7 +206,7 @@ class ResourceCenterActivity : ComponentActivity() {
 
     private fun verifyExistingDownloads() {
         val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return
-        val verified = listOf(dictionary, model).filter { resource ->
+        val verified = listOf(dictionary, wiktionary, model).filter { resource ->
             val file = File(dir, resource.fileName)
             if (!file.exists()) false
             else if (verifyFile(file, resource)) true
