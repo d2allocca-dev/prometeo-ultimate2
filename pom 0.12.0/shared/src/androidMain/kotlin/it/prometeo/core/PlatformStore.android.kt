@@ -3,6 +3,8 @@ package it.prometeo.core
 import android.content.Context
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
+import java.text.Normalizer
+import java.util.Locale
 import java.util.Base64
 import java.io.StringReader
 import android.util.Xml
@@ -44,9 +46,10 @@ actual object PlatformStore {
     actual fun searchLexicon(query: String, limit: Int): List<String> {
         if (!contextReady || query.trim().length < 2 || limit <= 0) return emptyList()
         val dir = AndroidStoreInit.context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: AndroidStoreInit.context.filesDir
-        val file = java.io.File(dir, "parole-italiane-60000.txt")
+        val file = java.io.File(dir, "morph-it-italian-words.txt")
         if (!file.isFile) return emptyList()
-        return runCatching { file.useLines { lines -> lines.filter { it.startsWith(query.trim(), ignoreCase = true) }.take(limit).toList() } }.getOrDefault(emptyList())
+        val normalizedQuery = Normalizer.normalize(query.trim().lowercase(Locale.ROOT), Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+        return runCatching { file.useLines { lines -> lines.filter { it.startsWith(normalizedQuery, ignoreCase = true) }.take(limit).toList() } }.getOrDefault(emptyList())
     }
 
     actual fun importLegacyPreferencesXml(payload: String): Boolean {
