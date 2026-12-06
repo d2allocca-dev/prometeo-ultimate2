@@ -18,7 +18,8 @@ class MainActivity : ComponentActivity() {
                 platformName = "Android",
                 adaptiveSummary = hardwareSummary,
                 onOpenDataManager = { startActivity(Intent(this, DataManagerActivity::class.java)) },
-                onOpenResourceCenter = { startActivity(Intent(this, ResourceCenterActivity::class.java)) }
+                onOpenResourceCenter = { startActivity(Intent(this, ResourceCenterActivity::class.java)) },
+                buildLabel = BuildConfig.VERSION_NAME
             )
         }
     }
