@@ -1,6 +1,8 @@
 package it.prometeo.core
 
 import android.content.Context
+import java.nio.charset.StandardCharsets
+import java.util.Base64
 
 object AndroidStoreInit {
     lateinit var context: Context
@@ -13,8 +15,48 @@ actual object PlatformStore {
     actual fun put(key: String, value: String) { if (contextReady) prefs().edit().putString(key, value).apply() }
     actual fun remove(key: String) { if (contextReady) prefs().edit().remove(key).apply() }
     private val contextReady: Boolean get() = AndroidStoreInit.ready()
-}
 
+    private val backupKeys = setOf(
+        "initialized", "awakened", "assistantName", "userName", "notes", "tasks", "offline",
+        "aiEndpoint", "chat", "efesto.language", "efesto.voice", "efesto.offline",
+        "oracle.entries", "integration.smarthome", "visual.profile", "visual.background"
+    )
+
+    actual fun exportBackup(): String {
+        check(contextReady) { "Archivio locale non inizializzato" }
+        val encoder = Base64.getUrlEncoder().withoutPadding()
+        val out = StringBuilder("PROMETEO_BACKUP_V1\n")
+        prefs().all.toSortedMap().forEach { (key, value) ->
+            if (key in backupKeys && value is String) {
+                val encoded = encoder.encodeToString(value.toByteArray(StandardCharsets.UTF_8))
+                out.append(key).append('\t').append(encoded).append('\n')
+            }
+        }
+        return out.toString()
+    }
+
+    actual fun importBackup(payload: String): Boolean {
+        if (!contextReady || payload.length > 12 * 1024 * 1024) return false
+        val lines = payload.lineSequence().toList()
+        if (lines.firstOrNull() != "PROMETEO_BACKUP_V1") return false
+        val decoder = Base64.getUrlDecoder()
+        val editor = prefs().edit()
+        var imported = 0
+        for (line in lines.drop(1)) {
+            if (line.isBlank()) continue
+            val split = line.indexOf('\t')
+            if (split <= 0) return false
+            val key = line.substring(0, split)
+            val encoded = line.substring(split + 1)
+            if (key !in backupKeys || encoded.length > 4 * 1024 * 1024) return false
+            val value = runCatching { String(decoder.decode(encoded), StandardCharsets.UTF_8) }.getOrNull() ?: return false
+            if (value.length > 2 * 1024 * 1024) return false
+            editor.putString(key, value)
+            imported++
+        }
+        return imported > 0 && editor.commit()
+    }
+}
 
 actual fun createSecretSalt(): String {
     val bytes = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }
