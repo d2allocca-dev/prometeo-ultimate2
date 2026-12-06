@@ -109,7 +109,7 @@ def current_user(authorization: str=Header(default=""), s: Session=Depends(db)):
     try: data=jwt.decode(authorization[7:],JWT_SECRET,algorithms=["HS256"])
     except jwt.PyJWTError: raise HTTPException(401,"Invalid or expired session")
     sess=s.get(SessionToken,data.get("sid")); u=s.get(User,data.get("sub"))
-    if not sess or sess.revoked or sess.expires_at.replace(tzinfo=timezone.utc)<datetime.now(timezone.utc) or not u or not u.active:
+    if not sess or sess.revoked or sess.expires_at.replace(tzinfo=timezone.utc)<datetime.now(timezone.utc) or not u or not u.active or not u.approved:
         raise HTTPException(401,"Session revoked or user inactive")
     if sess.mfa_pending: raise HTTPException(403,"MFA setup must be completed first")
     return u
@@ -119,7 +119,7 @@ def mfa_enrollment_user(authorization: str=Header(default=""), s: Session=Depend
     try: data=jwt.decode(authorization[7:],JWT_SECRET,algorithms=["HS256"])
     except jwt.PyJWTError: raise HTTPException(401,"Invalid or expired session")
     sess=s.get(SessionToken,data.get("sid")); u=s.get(User,data.get("sub"))
-    if not sess or sess.revoked or not sess.mfa_pending or not u or not u.active: raise HTTPException(403,"MFA enrollment session required")
+    if not sess or sess.revoked or not sess.mfa_pending or not u or not u.active or not u.approved: raise HTTPException(403,"MFA enrollment session required")
     return u
 
 def role_required(*roles):
@@ -188,11 +188,15 @@ def assign(x: AdminAction,u: User=Depends(role_required("ZEUS","ADE","POSEIDONE"
     if target.role=="ZEUS": raise HTTPException(403,"ZEUS cannot be modified")
     if x.role in ("ZEUS","ADE","POSEIDONE") and u.role!="ZEUS": raise HTTPException(403,"Only ZEUS can appoint or revoke masters")
     if x.role not in ("USER","ADMIN","ADE","POSEIDONE"): raise HTTPException(400,"Invalid role")
+    changed = target.role != x.role or target.approved != x.approved
     target.role=x.role; target.approved=x.approved
-    # Any role/approval change invalidates a previous COSMO exception; only ZEUS can re-grant it.
-    cosmo_flag=s.get(Config,f"cosmo.approved.{target.id}")
-    if cosmo_flag:
-        cosmo_flag.value="false"; cosmo_flag.updated_at=datetime.now(timezone.utc)
+    if changed:
+        # Privilege changes revoke existing sessions and clear any ZEUS-only COSMO exception.
+        cosmo_flag=s.get(Config,f"cosmo.approved.{target.id}")
+        if cosmo_flag:
+            cosmo_flag.value="false"; cosmo_flag.updated_at=datetime.now(timezone.utc)
+        for sess in s.scalars(select(SessionToken).where(SessionToken.user_id==target.id)).all():
+            sess.revoked=True
     s.commit(); audit(s,u.id,"ROLE_OR_APPROVAL_CHANGE",target.id)
     return {"id":target.id,"role":target.role,"approved":target.approved}
 
@@ -208,7 +212,7 @@ def revoke(user_id: str,u: User=Depends(role_required("ZEUS","ADE","POSEIDONE"))
 @app.post("/v1/admin/cosmo-approval")
 def set_cosmo_approval(x: CosmoApprovalIn,u: User=Depends(role_required("ZEUS")),s: Session=Depends(db)):
     target=s.get(User,x.user_id)
-    if not target or target.role!="ADMIN" or not target.approved:
+    if not target or target.role!="ADMIN" or not target.approved or not target.active:
         raise HTTPException(400,"Only an approved ADMIN account can receive a COSMO exception")
     key=f"cosmo.approved.{target.id}"
     row=s.get(Config,key)
