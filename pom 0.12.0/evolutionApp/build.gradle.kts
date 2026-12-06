@@ -4,6 +4,16 @@ plugins {
     id("org.jetbrains.compose")
     kotlin("plugin.compose")
 }
+
+val ciRunNumber = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 12).coerceAtLeast(12)
+val configuredVersionCode = project.findProperty("evolutionVersionCode")?.toString()?.toIntOrNull()
+val configuredVersionName = project.findProperty("evolutionVersionName")?.toString()
+val signingPath = System.getenv("ANDROID_KEYSTORE_PATH")
+val signingReady = !signingPath.isNullOrBlank() &&
+    !System.getenv("ANDROID_KEYSTORE_PASSWORD").isNullOrBlank() &&
+    !System.getenv("ANDROID_KEY_ALIAS").isNullOrBlank() &&
+    !System.getenv("ANDROID_KEY_PASSWORD").isNullOrBlank()
+
 android {
     namespace = "it.prometeo.evolution"
     compileSdk = 35
@@ -11,8 +21,24 @@ android {
         applicationId = "it.prometeo.evolution"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = configuredVersionCode ?: (100000 + ciRunNumber * 10 + 3)
+        versionName = configuredVersionName ?: "1.0.$ciRunNumber"
+    }
+    if (signingReady) {
+        signingConfigs {
+            create("ciRelease") {
+                storeFile = file(signingPath!!)
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            if (signingReady) signingConfig = signingConfigs.getByName("ciRelease")
+        }
     }
     buildFeatures { compose = true }
     compileOptions {
