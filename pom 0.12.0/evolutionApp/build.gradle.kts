@@ -5,7 +5,8 @@ plugins {
     kotlin("plugin.compose")
 }
 
-val ciRunNumber = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 12).coerceAtLeast(12)
+val ciRunNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
+val defaultVersionName = ciRunNumber?.let { "1.0.$it" } ?: "1.0.local.${System.currentTimeMillis() / 1000L}"
 val configuredVersionCode = project.findProperty("evolutionVersionCode")?.toString()?.toIntOrNull()
 val configuredVersionName = project.findProperty("evolutionVersionName")?.toString()
 val signingPath = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -21,8 +22,8 @@ android {
         applicationId = "it.prometeo.evolution"
         minSdk = 26
         targetSdk = 35
-        versionCode = configuredVersionCode ?: (100000 + ciRunNumber * 10 + 3)
-        versionName = configuredVersionName ?: "1.0.$ciRunNumber"
+        versionCode = configuredVersionCode ?: (System.currentTimeMillis() / 1000L).toInt()
+        versionName = configuredVersionName ?: defaultVersionName
     }
     if (signingReady) {
         signingConfigs {
