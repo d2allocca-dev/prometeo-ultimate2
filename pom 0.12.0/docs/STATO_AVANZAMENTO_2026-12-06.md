@@ -1,50 +1,50 @@
 # Stato avanzamento PROMETEO — 6 dicembre 2026
 
-## Consolidamento repository
+## Repository e workflow
 - Branch di riferimento: `main`.
-- Progetto Gradle unico nella radice del repository.
-- Moduli: Android PROMETEO, EVOLUTION, shared e desktop.
-- Sorgenti e documentazione prodotto conservati in `pom 0.12.0/`.
-- Workflow Android e backend ad avvio manuale, non a ogni push.
-- VersionCode calcolato dal timestamp di compilazione; versionName visibile nella dashboard.
-- ApplicationId invariati: `it.prometeo.ultimate` e `it.prometeo.evolution`.
+- Ultimo commit verificato prima di questa revisione: `af5b375bc80d97a9b631d17218151b8f30cdc3da`.
+- Progetto Gradle unico nella radice; moduli Android PROMETEO, EVOLUTION, shared e desktop.
+- I due workflow precedenti vengono accorpati in un unico workflow manuale: **Prometeo Ultimate - Quality & Build**.
+- La nuova pipeline includerà pytest backend, test Kotlin condivisi, compilazione Desktop, build di entrambi gli APK, rollback quando disponibile e ZIP completo.
+- Il workflow non viene avviato automaticamente: attendere il comando Run dell'utente.
 
-## Continuità dati e aggiornamenti
-- Aggiunta schermata Android per esportare e importare un backup versionato.
-- Backup include note, attività, chat, memoria ORACLE e preferenze non sensibili; esclude frase segreta, password, hash, endpoint AI e integrazioni potenzialmente sensibili.
-- Backup con checksum SHA-256 per rilevare corruzioni e alterazioni accidentali.
-- Aggiunta schermata in-app per aprire il catalogo delle release e installare il pacchetto rollback.
-- Workflow manuale costruisce un APK rollback dal commit stabile precedente con versionCode successivo a quello della build corrente.
-- La pubblicazione delle release firmate richiede i quattro Actions Secrets descritti nella guida. Senza di essi il workflow produce APK debug di test e non garantisce aggiornamenti installabili tra esecuzioni.
-- Android conserva i dati solo se applicationId e certificato di firma sono compatibili e il versionCode è uguale o superiore. Un cambio firma può richiedere migrazione iniziale tramite backup.
+## Modifiche visuali già presenti nel codice
+- Home dashboard collegata a `EntityVisualizer`.
+- Selettori effettivi Volto / Boot / Sfera in Home e Impostazioni.
+- Selettore del profilo volto Femminile / Maschile / Neutro.
+- Preferenze `visual.mode` e `entity.gender` persistite e incluse nel backup.
+- Volto olografico con animazioni procedurali di sguardo, palpebre, bocca e rotazione; Boot e Sfera ARC animati.
+- Limite: animazioni locali cicliche, non ancora sincronizzate con eventi vocali/chat o inferenza AI; nessun tracking fotocamera e nessun avatar 3D.
 
-## Biblioteca di conoscenza
-- Schermata Android per download Wi-Fi-only di lessico Morph-it! derivato dall'Università di Bologna (CC BY-SA 2.0/LGPL) e modello Qwen2.5 0.5B GGUF Apache 2.0.
-- Verifica dimensione e hash (Git blob SHA-1 per il lessico, SHA-256 per il modello); risorse verificate al riavvio dell'app.
-- Collegamento al catalogo ufficiale dei dump Wikimedia; i dump enciclopedici non vengono scaricati automaticamente per le dimensioni elevate.
-- Il lessico scaricato è consultabile dalla chat per verificare la presenza/prefisso di una parola.
-- Il modello Qwen è soltanto scaricabile: runtime llama.cpp Android, prompt template, limiti hardware e inferenza non sono ancora integrati.
-- L'archivio Wiktionary con definizioni è scaricabile e verificato ma non è ancora decompresso/indicizzato né interrogabile dalla chat; serve un indicizzatore locale con attribuzione delle fonti.
+## Funzioni locali presenti
+- Configurazione iniziale e attivazione esplicita.
+- Nome assistente personalizzabile.
+- Chat deterministica offline per saluti, note, attività e ricerca lessicale.
+- Note, attività, memoria ORACLE locale.
+- Backup/ripristino selettivo con checksum e importazione XML legacy limitata.
+- Centro risorse per download controllato di lessico Morph-it!, archivio Wiktionary e modello Qwen GGUF.
+- EVOLUTION come app separata per import/export di configurazione JSON locale.
+- Backend COSMO FastAPI con bootstrap ZEUS, ruoli, MFA e API ORACLE in sviluppo.
 
-## Risultati dell'audit precedente
-- Corretto un possibile bypass MFA: il controllo dell'identità non accetta il parametro query `allow_mfa_pending`.
-- Solo ZEUS può concedere l'eccezione di accesso COSMO agli amministratori; ADE e Poseidone gestiscono gli account ordinari ma non concedono COSMO.
-- Modifiche effettive di ruolo/approvazione revocano le sessioni precedenti e invalidano l'eccezione COSMO.
-- Chat: le richieste operative prevalgono sui saluti; riconosciuto il comando breve `AI?`.
-- Gate di auto-evoluzione: target protetti → approvazione ZEUS → test superati → snapshot rollback → autorizzazione.
+## Limiti funzionali ancora aperti
+- Il modello Qwen è scaricabile ma llama.cpp Android, prompt template, indicizzazione e inferenza non sono collegati alla chat.
+- L'archivio Wiktionary non è ancora decompresso/indicizzato per la ricerca definitoria.
+- Il client Android non è collegato al backend COSMO; il gate presente nell'app è locale e non costituisce autenticazione server-side.
+- Il backend non è pubblicato su un dominio HTTPS di produzione.
+- EVOLUTION non riceve/sincronizza automaticamente configurazioni dal backend COSMO.
+- Nessun connettore operativo DJI Neo 2/D-Flight, eWeLink/Sonoff, Google Home o Alexa.
+- Le schede Domotica e Droni non controllano dispositivi fisici; i modelli/checklist non equivalgono a SDK/API reali.
+- Non è attiva la voce bidirezionale, il tracking dello sguardo tramite fotocamera o un avatar 3D.
+- Non esiste una vera coscienza/senzienza; l'evoluzione del codice resta protetta e supervisionata.
 
-## Parti ancora da completare
-- Integrare e testare llama.cpp Android per rendere utilizzabile il modello scaricato nella chat.
-- Integrare i dump enciclopedici con estrazione, indicizzazione, attribuzione e ricerca locale.
-- Collegare la procedura di download a una gestione completa di avanzamento, pausa/ripresa e rimozione risorse.
-- Collegare la UI ai comandi PMT.EVO con proposte di modifica, esecuzione isolata, snapshot e rollback effettivi.
-- Selettore grafico, importazione immagine con permesso persistente, rendering sfondi statici e animati.
-- Autenticazione server-side collegata all'app, deployment e sincronizzazione sicura multi-dispositivo.
-- Integrazioni DJI/D-Flight, eWeLink/Sonoff, Google Home e Alexa.
-- Test funzionali su tablet/dispositivi reali, firma release e distribuzione stabile.
+## Verifiche e build
+- Una precedente build verde è associata al commit `0dbf1e03f7edc07cb4c753ecce0d9b27f9cbc07f`, precedente alle modifiche del visualizzatore.
+- Il commit `af5b375` non ha ancora una build aggiornata verificata.
+- La revisione del codice e del workflow non equivale a compilazione: la verifica definitiva di Gradle, pytest e APK sarà data dalla nuova run manuale.
+- Nessun APK viene dichiarato pronto o installabile finché la run unificata non termina con successo e gli artifact non vengono controllati.
 
-## Stato verifiche/build
-Sono stati aggiunti test per backup/checksum, intenti lessicali e policy backend. Non è stato avviato un nuovo workflow in questa sessione: non dichiaro superati i test Gradle/pytest né la build Android aggiornata. La precedente build verde è associata al commit `0dbf1e0`, precedente a queste modifiche.
-
-## Istruzioni operative
-Aprire la radice del repository in Android Studio. Prima di distribuire aggiornamenti GitHub configurare i quattro signing secrets. Avviare il workflow Android una sola volta alla fine della sessione; verificare che la run sia verde e che la Release contenga `Prometeo-Rollback.apk`.
+## Passi successivi
+1. Avviare una sola volta **Prometeo Ultimate - Quality & Build** con `build_type = auto`.
+2. Analizzare job, log, report, APK e ZIP; correggere eventuali errori prima di dichiarare la build valida.
+3. Installare l'APK su tablet e verificare dashboard, selettori visuali, persistenza, chat, note, attività e backup.
+4. Pianificare separatamente le integrazioni che richiedono dominio backend, credenziali/API ufficiali e hardware reale.

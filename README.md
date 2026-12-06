@@ -10,14 +10,23 @@ Questa è la radice ufficiale del progetto Gradle. Aprire **questa cartella** in
 
 I sorgenti di prodotto sono in `pom 0.12.0/`; la radice Gradle li include direttamente.
 
-## Build
+## Unico workflow di verifica e build
+
+Il repository usa un solo workflow manuale: **Prometeo Ultimate - Quality & Build**.
+
+1. Aprire [Actions / Prometeo Ultimate](https://github.com/d2allocca-dev/prometeo-ultimate2/actions/workflows/prometeo.yml).
+2. Selezionare il branch `main`.
+3. Lasciare `build_type = auto` (release se la firma persistente è configurata, altrimenti debug).
+4. Premere **Run workflow**.
+
+Il workflow esegue i test Python del backend COSMO, i test Kotlin condivisi, la compilazione del modulo Desktop, la build di PROMETEO ed EVOLUTION, il pacchetto rollback quando è disponibile un precedente commit verde e il pacchetto ZIP completo. È manuale: non parte a ogni modifica.
+
+## Build locale
 Requisiti: JDK 17, Android SDK 35 e Gradle 8.9.
 
 ```bash
 gradle :shared:allTests :androidApp:assembleDebug :evolutionApp:assembleDebug
 ```
-
-GitHub Actions è manuale e non parte a ogni modifica. Il workflow esegue i test condivisi, genera PROMETEO, EVOLUTION e un pacchetto rollback dal commit stabile precedente. I versionCode vengono calcolati dal timestamp di compilazione; il rollback usa un valore successivo all'APK principale.
 
 ## Aggiornamenti e conservazione dati
 ApplicationId PROMETEO: `it.prometeo.ultimate`.
@@ -27,10 +36,11 @@ Android conserva i dati durante un aggiornamento compatibile se applicationId e 
 
 Nell'app PROMETEO sono disponibili backup/ripristino selettivo e accesso alle release rollback. Il backup include note, attività, chat, ORACLE e preferenze non sensibili; esclude credenziali, endpoint e hash di accesso.
 
-## Biblioteca di conoscenza
-La schermata Impostazioni permette di scaricare un lessico Morph-it! derivato dall'Università di Bologna, un archivio definizioni Wiktionary CC BY-SA 4.0 e un modello Qwen GGUF Apache 2.0, entrambi con checksum e download Wi-Fi-only. Il catalogo Wikimedia consente di scegliere dump enciclopedici di grandi dimensioni. Il runtime llama.cpp Android non è ancora collegato: il download del modello non attiva da solo l'inferenza. L'archivio Wiktionary è scaricabile ma non ancora indicizzato per le risposte della chat.
-
 ## Stato reale delle funzioni
-La chat corrente usa ancora funzioni locali deterministiche. Non dichiarare attive AI generativa, LLM offline, autenticazione COSMO server-side, sincronizzazione o integrazioni DJI/D-Flight/domotica finché non vengono implementate e verificate su dispositivi e servizi reali.
+La dashboard consente di scegliere volto olografico, Boot e Sfera ARC; la preferenza e il genere esplicitamente scelto vengono salvati. Le animazioni sono procedurali e locali, non sono ancora sincronizzate con voce o inferenza AI.
+
+La chat corrente usa funzioni locali deterministiche. Il modello Qwen è scaricabile ma il runtime llama.cpp Android non è ancora collegato. L'archivio Wiktionary è scaricabile ma non ancora indicizzato per le risposte della chat. L'accesso COSMO nell'app è ancora un gate locale: il backend separato non è collegato al client. Non sono ancora attive sincronizzazione multi-dispositivo né integrazioni DJI/D-Flight, eWeLink/Sonoff, Google Home o Alexa.
+
+Una build verde dimostra il superamento dei controlli automatici e la compilazione, non il corretto funzionamento su ogni dispositivo fisico o l'attivazione di servizi esterni.
 
 Non inserire password, token, chiavi API o chiavi di firma nel repository o negli APK.
