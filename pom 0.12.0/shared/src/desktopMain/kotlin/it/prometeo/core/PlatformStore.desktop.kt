@@ -24,6 +24,7 @@ actual object PlatformStore {
             }
         }
     }
+    actual fun searchLexicon(query: String, limit: Int): List<String> = emptyList()
     actual fun importBackup(payload: String): Boolean {
         if (payload.length > 12 * 1024 * 1024) return false
         val lines = payload.lineSequence().toList()
