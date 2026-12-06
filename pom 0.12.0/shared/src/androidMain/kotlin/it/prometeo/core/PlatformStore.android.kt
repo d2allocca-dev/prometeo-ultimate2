@@ -35,6 +35,14 @@ actual object PlatformStore {
         return out.toString()
     }
 
+    actual fun searchLexicon(query: String, limit: Int): List<String> {
+        if (!contextReady || query.trim().length < 2 || limit <= 0) return emptyList()
+        val dir = AndroidStoreInit.context.getExternalFilesDir(android.os.Environment.DIRECTORY_DOWNLOADS) ?: AndroidStoreInit.context.filesDir
+        val file = java.io.File(dir, "parole-italiane-60000.txt")
+        if (!file.isFile) return emptyList()
+        return runCatching { file.useLines { lines -> lines.filter { it.startsWith(query.trim(), ignoreCase = true) }.take(limit).toList() } }.getOrDefault(emptyList())
+    }
+
     actual fun importBackup(payload: String): Boolean {
         if (!contextReady || payload.length > 12 * 1024 * 1024) return false
         val lines = payload.lineSequence().toList()
