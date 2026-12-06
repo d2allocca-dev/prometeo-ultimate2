@@ -95,9 +95,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="prometeo-build-$GITHUB_RUN_NUMBER"
-          gh release create "$TAG" delivery/apk/Prometeo-Ultimate.apk delivery/apk/Prometeo-Evolution.apk delivery/apk/Prometeo-Rollback.apk \
-            --title "Prometeo build $GITHUB_RUN_NUMBER" \
-            --notes "Build firmata. Prometeo-Rollback.apk ripristina il codice stabile precedente come aggiornamento, mantenendo i dati locali."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" delivery/apk/Prometeo-Ultimate.apk delivery/apk/Prometeo-Evolution.apk delivery/apk/Prometeo-Rollback.apk --clobber
+          else
+            gh release create "$TAG" delivery/apk/Prometeo-Ultimate.apk delivery/apk/Prometeo-Evolution.apk delivery/apk/Prometeo-Rollback.apk \
+              --title "Prometeo build $GITHUB_RUN_NUMBER" \
+              --notes "Build firmata. Prometeo-Rollback.apk ripristina il codice stabile precedente come aggiornamento, mantenendo i dati locali."
+          fi
       - name: Upload complete package
         uses: actions/upload-artifact@v4
         with:
