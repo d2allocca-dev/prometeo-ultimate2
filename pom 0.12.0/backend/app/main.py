@@ -230,4 +230,4 @@ def save_memory(x: MemoryIn,u: User=Depends(current_user),s: Session=Depends(db)
 
 @app.get("/v1/audit")
 def audit_log(u: User=Depends(role_required("ZEUS")),s: Session=Depends(db)):
-    return [{"actor":a.actor,"action":a.action,"target":a.target,"created_at":a.created_at} for a in s.scalars(select(Audit).order_by(Audit.created_at.desc()).limit(500)).all()
+    return [{"actor":a.actor,"action":a.action,"target":a.target,"created_at":a.created_at} for a in s.scalars(select(Audit).order_by(Audit.created_at.desc()).limit(500)).all()]
