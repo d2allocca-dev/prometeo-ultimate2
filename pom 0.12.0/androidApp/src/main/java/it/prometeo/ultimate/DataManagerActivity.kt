@@ -50,7 +50,7 @@ class DataManagerActivity : ComponentActivity() {
                         OutlinedButton(onClick = { importBackup.launch(arrayOf("application/vnd.prometeo.backup", "application/octet-stream", "application/xml", "text/xml", "text/plain")) }, modifier = Modifier.fillMaxWidth()) { Text("Ripristina backup") }
                         HorizontalDivider()
                         Text("Downgrade controllato", style = MaterialTheme.typography.titleLarge)
-                        Text("Il ripristino del codice usa un pacchetto rollback firmato con la stessa chiave e con versionCode progressivo. Android non consente normalmente di installare un APK con versionCode inferiore sopra quello attuale. Il pacchetto rollback conserva i dati perché viene installato come aggiornamento.")
+                        Text("Il ripristino del codice usa un pacchetto rollback firmato con la stessa chiave e con versionCode progressivo. Android non consente normalmente di installare un APK con versionCode inferiore sopra quello attuale. Il pacchetto rollback conserva i dati perché viene installato come aggiornamento. La release firmata compare solo dopo la configurazione dei quattro signing secrets GitHub.")
                         OutlinedButton(onClick = { restartPrometeo() }, modifier = Modifier.fillMaxWidth()) { Text("Ricarica Prometeo dopo il ripristino") }
                         OutlinedButton(onClick = {
                             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/d2allocca-dev/prometeo-ultimate2/releases"))) }
