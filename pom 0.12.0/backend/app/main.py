@@ -100,14 +100,15 @@ def token_for(s: Session, u: User, mfa_pending: bool=False):
     s.add(SessionToken(id=sid,user_id=u.id,expires_at=expires,revoked=False,mfa_pending=mfa_pending)); s.commit()
     return jwt.encode({"sub":u.id,"sid":sid,"exp":expires},JWT_SECRET,algorithm="HS256")
 
-def current_user(authorization: str=Header(default=""), s: Session=Depends(db), allow_mfa_pending: bool=False):
+def current_user(authorization: str=Header(default=""), s: Session=Depends(db)):
+    """Authenticate only fully enrolled sessions. MFA-pending tokens use their dedicated endpoints."""
     if not authorization.startswith("Bearer "): raise HTTPException(401,"Bearer token required")
     try: data=jwt.decode(authorization[7:],JWT_SECRET,algorithms=["HS256"])
     except jwt.PyJWTError: raise HTTPException(401,"Invalid or expired session")
     sess=s.get(SessionToken,data.get("sid")); u=s.get(User,data.get("sub"))
     if not sess or sess.revoked or sess.expires_at.replace(tzinfo=timezone.utc)<datetime.now(timezone.utc) or not u or not u.active:
         raise HTTPException(401,"Session revoked or user inactive")
-    if sess.mfa_pending and not allow_mfa_pending: raise HTTPException(403,"MFA setup must be completed first")
+    if sess.mfa_pending: raise HTTPException(403,"MFA setup must be completed first")
     return u
 
 def mfa_enrollment_user(authorization: str=Header(default=""), s: Session=Depends(db)):
@@ -229,4 +230,4 @@ def save_memory(x: MemoryIn,u: User=Depends(current_user),s: Session=Depends(db)
 
 @app.get("/v1/audit")
 def audit_log(u: User=Depends(role_required("ZEUS")),s: Session=Depends(db)):
-    return [{"actor":a.actor,"action":a.action,"target":a.target,"created_at":a.created_at} for a in s.scalars(select(Audit).order_by(Audit.created_at.desc()).limit(500)).all()]
+    return [{"actor":a.actor,"action":a.action,"target":a.target,"created_at":a.created_at} for a in s.scalars(select(Audit).order_by(Audit.created_at.desc()).limit(500)).all()
