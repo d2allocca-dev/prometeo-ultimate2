@@ -36,7 +36,7 @@ Se una versione già installata è stata firmata con una chiave diversa o tempor
 Non è possibile ricavare dal nuovo APK una chiave privata persa di una vecchia build.
 
 ## VersionCode e pacchetto rollback
-Ogni esecuzione usa un versionCode progressivo basato sul numero della run. La build normale riceve il suffisso di sequenza `+1`; il pacchetto rollback, costruito dal commit stabile precedente, riceve `+2`. La build normale della run successiva avrà un numero maggiore di entrambi.
+Il versionCode viene ricavato dall'orario di compilazione in secondi. Il pacchetto rollback riceve un valore successivo a quello dell'APK principale della stessa esecuzione. La successiva build normale viene compilata più tardi e avrà un numero maggiore.
 
 Il rollback contiene il codice stabile precedente, ma viene distribuito come aggiornamento con versionCode crescente. In questo modo Android lo accetta senza disinstallare l'app e i dati privati restano al loro posto, purché la firma sia identica.
 
