@@ -86,6 +86,9 @@ class AdminAction(BaseModel):
     user_id: str
     role: str = "ADMIN"
     approved: bool = True
+class CosmoApprovalIn(BaseModel):
+    user_id: str
+    approved: bool
 class ConfigIn(BaseModel):
     values: dict[str, str]
 class MemoryIn(BaseModel):
@@ -185,7 +188,12 @@ def assign(x: AdminAction,u: User=Depends(role_required("ZEUS","ADE","POSEIDONE"
     if target.role=="ZEUS": raise HTTPException(403,"ZEUS cannot be modified")
     if x.role in ("ZEUS","ADE","POSEIDONE") and u.role!="ZEUS": raise HTTPException(403,"Only ZEUS can appoint or revoke masters")
     if x.role not in ("USER","ADMIN","ADE","POSEIDONE"): raise HTTPException(400,"Invalid role")
-    target.role=x.role; target.approved=x.approved; s.commit(); audit(s,u.id,"ROLE_OR_APPROVAL_CHANGE",target.id)
+    target.role=x.role; target.approved=x.approved
+    # Any role/approval change invalidates a previous COSMO exception; only ZEUS can re-grant it.
+    cosmo_flag=s.get(Config,f"cosmo.approved.{target.id}")
+    if cosmo_flag:
+        cosmo_flag.value="false"; cosmo_flag.updated_at=datetime.now(timezone.utc)
+    s.commit(); audit(s,u.id,"ROLE_OR_APPROVAL_CHANGE",target.id)
     return {"id":target.id,"role":target.role,"approved":target.approved}
 
 @app.post("/v1/admin/revoke/{user_id}")
@@ -197,9 +205,26 @@ def revoke(user_id: str,u: User=Depends(role_required("ZEUS","ADE","POSEIDONE"))
     for sess in s.scalars(select(SessionToken).where(SessionToken.user_id==user_id)).all(): sess.revoked=True
     s.commit(); audit(s,u.id,"USER_REVOKED",user_id); return {"revoked":True}
 
+@app.post("/v1/admin/cosmo-approval")
+def set_cosmo_approval(x: CosmoApprovalIn,u: User=Depends(role_required("ZEUS")),s: Session=Depends(db)):
+    target=s.get(User,x.user_id)
+    if not target or target.role!="ADMIN" or not target.approved:
+        raise HTTPException(400,"Only an approved ADMIN account can receive a COSMO exception")
+    key=f"cosmo.approved.{target.id}"
+    row=s.get(Config,key)
+    if row:
+        row.value="true" if x.approved else "false"
+        row.updated_at=datetime.now(timezone.utc)
+    else:
+        s.add(Config(key=key,value="true" if x.approved else "false"))
+    s.commit(); audit(s,u.id,"COSMO_EXCEPTION_CHANGE",target.id)
+    return {"id":target.id,"cosmo_approved":x.approved}
+
 @app.get("/v1/cosmo")
-def cosmo(u: User=Depends(current_user)):
-    if not (u.role=="ZEUS" or (u.role=="ADMIN" and u.approved)): raise HTTPException(403,"COSMO restricted")
+def cosmo(u: User=Depends(current_user),s: Session=Depends(db)):
+    if u.role=="ZEUS": return {"access":"granted","role":u.role}
+    approval=s.get(Config,f"cosmo.approved.{u.id}") if u.role=="ADMIN" and u.approved else None
+    if not approval or approval.value!="true": raise HTTPException(403,"COSMO restricted: explicit ZEUS approval required")
     return {"access":"granted","role":u.role}
 
 @app.get("/v1/config")
