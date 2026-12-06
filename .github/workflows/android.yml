@@ -2,6 +2,7 @@ name: Build Android APKs
 on:
   workflow_dispatch:
 permissions:
+  actions: read
   contents: write
 jobs:
   build:
@@ -50,10 +51,19 @@ jobs:
             cp "pom 0.12.0/androidApp/build/outputs/apk/debug/androidApp-debug.apk" delivery/apk/Prometeo-Ultimate.apk
             cp "pom 0.12.0/evolutionApp/build/outputs/apk/debug/evolutionApp-debug.apk" delivery/apk/Prometeo-Evolution.apk
           fi
-      - name: Checkout previous stable source for rollback package
+      - name: Select previous successful build source
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow android.yml --branch main --status success --limit 20 --json headSha > previous-runs.json
+          PREVIOUS_SHA=$(python -c 'import json,os; rows=json.load(open("previous-runs.json")); print(next((r["headSha"] for r in rows if r["headSha"] != os.environ["GITHUB_SHA"]), ""))')
+          if [ -z "$PREVIOUS_SHA" ]; then PREVIOUS_SHA="0dbf1e03f7edc07cb4c753ecce0d9b27f9cbc07f"; fi
+          echo "sha=$PREVIOUS_SHA" >> "$GITHUB_OUTPUT"
+      - name: Checkout previous successful source for rollback package
         uses: actions/checkout@v4
         with:
-          ref: 0dbf1e03f7edc07cb4c753ecce0d9b27f9cbc07f
+          ref: ${{ steps.previous.outputs.sha }}
           path: rollback-src
       - name: Build rollback APK with forward version code
         env:
