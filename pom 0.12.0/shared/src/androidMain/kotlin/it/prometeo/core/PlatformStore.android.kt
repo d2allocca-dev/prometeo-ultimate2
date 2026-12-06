@@ -4,6 +4,8 @@ import android.content.Context
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.util.Base64
+import java.io.StringReader
+import android.util.Xml
 
 object AndroidStoreInit {
     lateinit var context: Context
@@ -45,6 +47,33 @@ actual object PlatformStore {
         val file = java.io.File(dir, "parole-italiane-60000.txt")
         if (!file.isFile) return emptyList()
         return runCatching { file.useLines { lines -> lines.filter { it.startsWith(query.trim(), ignoreCase = true) }.take(limit).toList() } }.getOrDefault(emptyList())
+    }
+
+    actual fun importLegacyPreferencesXml(payload: String): Boolean {
+        if (!contextReady || payload.length > 12 * 1024 * 1024) return false
+        return runCatching {
+            val parser = Xml.newPullParser()
+            parser.setInput(StringReader(payload))
+            val editor = prefs().edit()
+            var imported = 0
+            var event = parser.eventType
+            while (event != org.xmlpull.v1.XmlPullParser.END_DOCUMENT) {
+                if (event == org.xmlpull.v1.XmlPullParser.START_TAG) {
+                    val key = parser.getAttributeValue(null, "name")
+                    if (key in backupKeys) {
+                        when (parser.name) {
+                            "string" -> { editor.putString(key, parser.nextText()); imported++ }
+                            "boolean", "int", "long", "float" -> {
+                                val value = parser.getAttributeValue(null, "value") ?: ""
+                                editor.putString(key, value); imported++
+                            }
+                        }
+                    }
+                }
+                event = parser.next()
+            }
+            imported > 0 && editor.commit()
+        }.getOrDefault(false)
     }
 
     actual fun importBackup(payload: String): Boolean {
