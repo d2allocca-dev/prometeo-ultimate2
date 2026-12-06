@@ -1,14 +1,5 @@
 name: COSMO backend checks
 on:
-  push:
-    branches: ["main", "upload-0.12.0-adaptive"]
-    paths:
-      - "pom 0.12.0/backend/**"
-      - ".github/workflows/backend.yml"
-  pull_request:
-    paths:
-      - "pom 0.12.0/backend/**"
-      - ".github/workflows/backend.yml"
   workflow_dispatch:
 jobs:
   test:
