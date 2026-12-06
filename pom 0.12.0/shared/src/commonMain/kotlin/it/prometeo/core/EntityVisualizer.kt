@@ -4,6 +4,9 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -42,6 +45,13 @@ internal fun EntityVisualizer(mode: String, gender: String) {
     val pale = Color(0xFFB8F4FF)
     val dim = Color(0xFF147DA8)
 
+    val attitude = when {
+        expression < 0.18f -> "ATTESA · espressione rilassata"
+        expression < 0.43f -> "ASCOLTO · attenzione e sguardo"
+        expression < 0.72f -> "RAGIONAMENTO · occhi in movimento"
+        else -> "RISPOSTA · movimento labiale simulato"
+    }
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(3.dp)) {
     Canvas(
         Modifier.fillMaxWidth().height(224.dp)
             .pointerInput(mode) {
@@ -116,5 +126,15 @@ internal fun EntityVisualizer(mode: String, gender: String) {
                 }
             }
         }
+    }
+    Text(
+        when (mode) {
+            "boot" -> "SEQUENZA DI AVVIO · sistema in inizializzazione"
+            "orb" -> "NUCLEO ARC · energia e rotazione in ciclo"
+            else -> attitude
+        },
+        style = MaterialTheme.typography.labelSmall,
+        color = cyan.copy(alpha = 0.9f)
+    )
     }
 }
