@@ -7,7 +7,9 @@ enum class Permission { VIEW_STANDARD, MANAGE_USERS, MANAGE_ADMINS, MANAGE_DELEG
 object AccessPolicy {
     fun allows(role: Role, permission: Permission, approvedByZeus: Boolean = false): Boolean = when (permission) {
         Permission.VIEW_STANDARD -> true
-        Permission.MANAGE_USERS -> role in setOf(Role.ADMIN, Role.ADE, Role.POSEIDONE, Role.ZEUS)
+        // ADMIN can administer only after explicit server authorization; the backend
+        // currently reserves the user-management endpoints to ZEUS and delegated masters.
+        Permission.MANAGE_USERS -> role in setOf(Role.ADE, Role.POSEIDONE, Role.ZEUS)
         Permission.MANAGE_ADMINS -> role in setOf(Role.ADE, Role.POSEIDONE, Role.ZEUS)
         Permission.MANAGE_DELEGATES, Permission.CONFIGURE_SYSTEM -> role == Role.ZEUS
         Permission.ACCESS_COSMO -> role == Role.ZEUS || (role == Role.ADMIN && approvedByZeus)
