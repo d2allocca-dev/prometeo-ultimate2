@@ -19,7 +19,7 @@
 - Android conserva i dati solo se applicationId e certificato di firma sono compatibili e il versionCode è uguale o superiore. Un cambio firma può richiedere migrazione iniziale tramite backup.
 
 ## Biblioteca di conoscenza
-- Schermata Android per download Wi-Fi-only di un lessico italiano MIT e modello Qwen2.5 0.5B GGUF Apache 2.0.
+- Schermata Android per download Wi-Fi-only di lessico Morph-it! derivato dall'Università di Bologna (CC BY-SA 2.0/LGPL) e modello Qwen2.5 0.5B GGUF Apache 2.0.
 - Verifica dimensione e hash (Git blob SHA-1 per il lessico, SHA-256 per il modello); risorse verificate al riavvio dell'app.
 - Collegamento al catalogo ufficiale dei dump Wikimedia; i dump enciclopedici non vengono scaricati automaticamente per le dimensioni elevate.
 - Il lessico scaricato è consultabile dalla chat per verificare la presenza/prefisso di una parola.
