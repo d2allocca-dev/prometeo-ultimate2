@@ -63,7 +63,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           cp "pom 0.12.0/androidApp/build.gradle.kts" "rollback-src/pom 0.12.0/androidApp/build.gradle.kts"
-          ROLLBACK_CODE=$((100000 + GITHUB_RUN_NUMBER * 10 + 2))
+          ROLLBACK_CODE=$(($(date +%s) + 1))
           if [ "${{ steps.signing.outputs.available }}" = "true" ]; then
             gradle -p rollback-src :androidApp:assembleRelease -PprometeoVersionCode="$ROLLBACK_CODE" -PprometeoVersionName="0.12.rollback.$GITHUB_RUN_NUMBER"
             cp "rollback-src/pom 0.12.0/androidApp/build/outputs/apk/release/androidApp-release.apk" delivery/apk/Prometeo-Rollback.apk
