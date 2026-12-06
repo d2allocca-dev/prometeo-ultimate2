@@ -21,7 +21,8 @@ fun PrometeoApp(
     platformName: String,
     adaptiveSummary: String = "Profilo hardware non disponibile su questa piattaforma.",
     onOpenDataManager: () -> Unit = {},
-    onOpenResourceCenter: () -> Unit = {}
+    onOpenResourceCenter: () -> Unit = {},
+    buildLabel: String = "sviluppo"
 ) {
     var initialized by remember { mutableStateOf(PlatformStore.get("initialized") == "true") }
     var awakened by remember { mutableStateOf(PlatformStore.get("awakened") == "true") }
@@ -129,7 +130,7 @@ fun PrometeoApp(
                 ) { padding ->
                     Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp, vertical = 12.dp)) {
                         when (page) {
-                            Page.HOME -> HomePage(assistantName, userName, aiEndpointValid, offlineMode, adaptiveSummary) { page = it }
+                            Page.HOME -> HomePage(assistantName, userName, aiEndpointValid, offlineMode, adaptiveSummary, buildLabel) { page = it }
                             Page.CHAT -> ChatPage(assistantName, chat, message, { message = it }, { text ->
                                 if (text.isNotBlank()) {
                                     val storedSalt = PlatformStore.get("private.salt")
@@ -212,7 +213,7 @@ fun PrometeoApp(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable private fun HomePage(name: String, user: String, configured: Boolean, offline: Boolean, adaptiveSummary: String, navigate: (Page) -> Unit) {
+@Composable private fun HomePage(name: String, user: String, configured: Boolean, offline: Boolean, adaptiveSummary: String, buildLabel: String, navigate: (Page) -> Unit) {
     val accent = androidx.compose.ui.graphics.Color(0xFF29C7FF)
     val muted = androidx.compose.ui.graphics.Color(0xFF9BCDEB)
     Column(
@@ -247,7 +248,7 @@ fun PrometeoApp(
                     style = MaterialTheme.typography.labelSmall,
                     color = muted
                 )
-                Text("BUILD 0.12.2 · MAIN", style = MaterialTheme.typography.labelSmall, color = muted)
+                Text("BUILD $buildLabel · MAIN", style = MaterialTheme.typography.labelSmall, color = muted)
             }
         }
         ElevatedCard(Modifier.fillMaxWidth()) {
