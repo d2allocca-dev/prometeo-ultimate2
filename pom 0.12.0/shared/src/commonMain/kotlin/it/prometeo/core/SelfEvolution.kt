@@ -37,7 +37,7 @@ object SelfEvolutionGuard {
         "pom 0.12.0/evolutionApp/src/main/java/it/prometeo/evolution/"
     )
     private val protectedFragments = listOf(
-        "/Security.kt", "/AccessPolicy.kt", "/PlatformStore.kt",
+        "/Security.kt", "/AccessPolicy.kt", "/PlatformStore.kt", "/SelfEvolution.kt",
         "/AndroidManifest.xml", "/build.gradle", "/settings.gradle",
         "/gradle.properties", "/.github/", "/backend/", "local.properties"
     )
