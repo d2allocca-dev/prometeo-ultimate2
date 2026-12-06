@@ -13,6 +13,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -30,6 +31,7 @@ private data class KnowledgeResource(
     val hashKind: String
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 class ResourceCenterActivity : ComponentActivity() {
     private val dictionary = KnowledgeResource(
         "it-words", "Vocabolario italiano · 60.000 parole",
