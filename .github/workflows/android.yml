@@ -1,13 +1,5 @@
 name: Build Android APKs
 on:
-  push:
-    branches: ["main"]
-    paths:
-      - "pom 0.12.0/**"
-      - "settings.gradle.kts"
-      - "build.gradle.kts"
-      - "gradle.properties"
-      - ".github/workflows/android.yml"
   workflow_dispatch:
 jobs:
   build:
