@@ -17,6 +17,17 @@ class LocalIntelligenceTest {
         assertContains(result, "Aperta")
         kotlin.test.assertFalse(result.contains("Chiusa"))
     }
+    @Test fun actionIntentHasPriorityOverGreeting() {
+        val result = LocalIntelligence.respond("Ciao, elenca attività", "Prometeo", emptyList(), listOf("Verificare build" to false))
+        assertContains(result, "Verificare build")
+        kotlin.test.assertFalse(result.contains("Ciao, sono Prometeo"))
+    }
+    @Test fun shortAiAcronymIsRecognized() {
+        assertContains(
+            LocalIntelligence.respond("AI?", "Prometeo", emptyList(), emptyList()),
+            "Non dichiaro di essere senziente"
+        )
+    }
     @Test fun emptyInputDoesNotCrash() {
         assertContains(LocalIntelligence.respond("   ", "Prometeo", emptyList(), emptyList()), "Scrivi")
     }
