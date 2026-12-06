@@ -23,7 +23,6 @@ class DataManagerActivity : ComponentActivity() {
         AndroidStoreInit.context = applicationContext
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF29C7FF))) {
-                val context = this@DataManagerActivity
                 var status by remember { mutableStateOf("I dati locali restano nella memoria privata dell'app durante un normale aggiornamento compatibile.") }
                 val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.prometeo.backup")) { uri ->
                     if (uri == null) status = "Esportazione annullata"
@@ -52,6 +51,7 @@ class DataManagerActivity : ComponentActivity() {
                         HorizontalDivider()
                         Text("Downgrade controllato", style = MaterialTheme.typography.titleLarge)
                         Text("Il ripristino del codice usa un pacchetto rollback firmato con la stessa chiave e con versionCode progressivo. Android non consente normalmente di installare un APK con versionCode inferiore sopra quello attuale. Il pacchetto rollback conserva i dati perché viene installato come aggiornamento.")
+                        OutlinedButton(onClick = { restartPrometeo() }, modifier = Modifier.fillMaxWidth()) { Text("Ricarica Prometeo dopo il ripristino") }
                         OutlinedButton(onClick = {
                             runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/d2allocca-dev/prometeo-ultimate2/releases"))) }
                                 .onFailure { status = "Impossibile aprire il catalogo release" }
@@ -62,5 +62,12 @@ class DataManagerActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun restartPrometeo() {
+        val launch = packageManager.getLaunchIntentForPackage(packageName) ?: return
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        startActivity(launch)
+        finish()
     }
 }
