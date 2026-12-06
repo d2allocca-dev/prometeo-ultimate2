@@ -2,6 +2,7 @@ package it.prometeo.core
 
 import java.util.Base64
 import java.nio.charset.StandardCharsets
+import java.security.MessageDigest
 import java.util.prefs.Preferences
 
 actual object PlatformStore {
@@ -11,26 +12,36 @@ actual object PlatformStore {
     actual fun remove(key: String) { prefs.remove(key) }
     private val backupKeys = setOf(
         "initialized", "awakened", "assistantName", "userName", "notes", "tasks", "offline",
-        "aiEndpoint", "chat", "efesto.language", "efesto.voice", "efesto.offline",
-        "oracle.entries", "integration.smarthome", "visual.profile", "visual.background"
+        "chat", "efesto.language", "efesto.voice", "efesto.offline",
+        "oracle.entries", "visual.profile", "visual.background"
     )
     actual fun exportBackup(): String {
         val encoder = Base64.getUrlEncoder().withoutPadding()
-        return buildString {
+        val body = buildString {
             append("PROMETEO_BACKUP_V1\n")
             prefs.keys().sorted().filter { it in backupKeys }.forEach { key ->
                 val value = prefs.get(key, null) ?: return@forEach
                 append(key).append('\t').append(encoder.encodeToString(value.toByteArray(StandardCharsets.UTF_8))).append('\n')
             }
         }
+        val checksum = MessageDigest.getInstance("SHA-256")
+            .digest(body.toByteArray(StandardCharsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        return body + "CHECKSUM\t" + checksum + "\n"
     }
     actual fun searchLexicon(query: String, limit: Int): List<String> = emptyList()
     actual fun importBackup(payload: String): Boolean {
         if (payload.length > 12 * 1024 * 1024) return false
-        val lines = payload.lineSequence().toList()
+        val marker = payload.lastIndexOf("CHECKSUM\t")
+        if (marker < 0) return false
+        val body = payload.substring(0, marker)
+        val expectedChecksum = payload.substring(marker + 9).trim()
+        val actualChecksum = MessageDigest.getInstance("SHA-256")
+            .digest(body.toByteArray(StandardCharsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        if (!actualChecksum.equals(expectedChecksum, ignoreCase = true)) return false
+        val lines = body.lineSequence().toList()
         if (lines.firstOrNull() != "PROMETEO_BACKUP_V1") return false
         val decoder = Base64.getUrlDecoder()
-        var count = 0
+        val imported = mutableMapOf<String, String>()
         for (line in lines.drop(1)) {
             if (line.isBlank()) continue
             val split = line.indexOf('\t')
@@ -39,9 +50,11 @@ actual object PlatformStore {
             if (key !in backupKeys) return false
             val value = runCatching { String(decoder.decode(line.substring(split + 1)), StandardCharsets.UTF_8) }.getOrNull() ?: return false
             if (value.length > 2 * 1024 * 1024) return false
-            prefs.put(key, value); count++
+            imported[key] = value
         }
-        return count > 0
+        if (imported.isEmpty()) return false
+        imported.forEach { (key, value) -> prefs.put(key, value) }
+        return true
     }
 }
 
