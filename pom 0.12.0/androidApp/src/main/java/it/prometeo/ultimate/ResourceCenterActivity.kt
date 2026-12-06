@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.os.StatFs
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.*
@@ -115,6 +116,12 @@ class ResourceCenterActivity : ComponentActivity() {
         if (!resource.url.startsWith("https://")) { status = "URL non sicuro: download rifiutato"; return }
         val dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
         if (dir == null) { status = "Memoria esterna app non disponibile"; saveStatus(); return }
+        val requiredFree = resource.expectedBytes + if (resource.id == model.id) 256L * 1024L * 1024L else 8L * 1024L * 1024L
+        if (StatFs(dir.path).availableBytes < requiredFree) {
+            status = "Spazio libero insufficiente per ${resource.title}"
+            saveStatus()
+            return
+        }
         val target = File(dir, resource.fileName)
         if (target.exists() && verifyFile(target, resource)) {
             status = "${resource.title}: già presente e verificato"
@@ -128,8 +135,15 @@ class ResourceCenterActivity : ComponentActivity() {
             .setAllowedOverMetered(false)
             .setAllowedOverRoaming(false)
             .setDestinationInExternalFilesDir(this, Environment.DIRECTORY_DOWNLOADS, resource.fileName)
+        val prefs = getSharedPreferences("knowledge_resources", MODE_PRIVATE)
+        val activeId = prefs.getLong("active.${resource.id}", -1L)
+        if (activeId >= 0L) {
+            val activeCursor = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).query(DownloadManager.Query().setFilterById(activeId))
+            val stillActive = activeCursor?.use { it.moveToFirst() && it.getInt(it.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS)) in listOf(DownloadManager.STATUS_PENDING, DownloadManager.STATUS_RUNNING, DownloadManager.STATUS_PAUSED) } == true
+            if (stillActive) { status = "${resource.title}: download già in corso"; saveStatus(); return }
+        }
         val id = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
-        getSharedPreferences("knowledge_resources", MODE_PRIVATE).edit()
+        prefs.edit().putLong("active.${resource.id}", id)
             .putString("resource.$id", resource.id).putString("file.$id", resource.fileName).apply()
         status = "Download in coda: ${resource.title}. Controllo integrità al completamento."
         saveStatus()
