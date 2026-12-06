@@ -24,6 +24,7 @@ class DataManagerActivity : ComponentActivity() {
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = androidx.compose.ui.graphics.Color(0xFF29C7FF))) {
                 var status by remember { mutableStateOf("I dati locali restano nella memoria privata dell'app durante un normale aggiornamento compatibile.") }
+                var confirmDowngrade by remember { mutableStateOf(false) }
                 val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.prometeo.backup")) { uri ->
                     if (uri == null) status = "Esportazione annullata"
                     else status = runCatching {
@@ -52,13 +53,25 @@ class DataManagerActivity : ComponentActivity() {
                         Text("Downgrade controllato", style = MaterialTheme.typography.titleLarge)
                         Text("Il ripristino del codice usa un pacchetto rollback firmato con la stessa chiave e con versionCode progressivo. Android non consente normalmente di installare un APK con versionCode inferiore sopra quello attuale. Il pacchetto rollback conserva i dati perché viene installato come aggiornamento. La release firmata compare solo dopo la configurazione dei quattro signing secrets GitHub.")
                         OutlinedButton(onClick = { restartPrometeo() }, modifier = Modifier.fillMaxWidth()) { Text("Ricarica Prometeo dopo il ripristino") }
-                        OutlinedButton(onClick = {
-                            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/d2allocca-dev/prometeo-ultimate2/releases"))) }
-                                .onFailure { status = "Impossibile aprire il catalogo release" }
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Apri versioni e pacchetti rollback") }
+                        OutlinedButton(onClick = { confirmDowngrade = true }, modifier = Modifier.fillMaxWidth()) { Text("Apri versioni e pacchetti rollback") }
                         Text(status, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                         Text("Per sicurezza, il backup non esporta frase segreta, password, hash di accesso o credenziali COSMO.", style = MaterialTheme.typography.bodySmall)
                     }
+                }
+                if (confirmDowngrade) {
+                    AlertDialog(
+                        onDismissRequest = { confirmDowngrade = false },
+                        title = { Text("Prima proteggi la memoria") },
+                        text = { Text("Crea un backup .pmtbackup prima di installare il pacchetto rollback. Hai già esportato la memoria?") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                confirmDowngrade = false
+                                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/d2allocca-dev/prometeo-ultimate2/releases"))) }
+                                    .onFailure { status = "Impossibile aprire il catalogo release" }
+                            }) { Text("Ho creato il backup") }
+                        },
+                        dismissButton = { TextButton(onClick = { confirmDowngrade = false }) { Text("Annulla") } }
+                    )
                 }
             }
         }
