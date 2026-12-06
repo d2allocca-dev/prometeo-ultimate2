@@ -18,6 +18,15 @@ object LocalIntelligence {
                 val open = tasks.filterNot { it.second }
                 if (open.isEmpty()) "Non risultano attività aperte." else "Attività ancora aperte:\n" + open.take(8).joinToString("\n• ", prefix = "• ") { it.first }
             }
+            containsAny(q, "verifica parola", "controlla parola", "cerca parola", "parola esiste") -> {
+                val term = q.split(' ').lastOrNull().orEmpty()
+                if (term.length < 2) "Indica la parola da verificare, per esempio: verifica parola casa."
+                else {
+                    val matches = PlatformStore.searchLexicon(term)
+                    if (matches.isEmpty()) "Non trovo parole che iniziano con '$term'. Se il lessico non è ancora stato scaricato, apri Impostazioni > Biblioteca di conoscenza."
+                    else "Nel lessico italiano ho trovato: " + matches.joinToString(", ")
+                }
+            }
             containsAny(q, "offline", "senza internet", "senza rete") -> "Le funzioni locali (note, attività e ricerca negli appunti) funzionano senza rete. Le risposte generative avanzate richiedono un modello AI installato o un servizio remoto configurato."
             asksAboutAi -> "Sono $assistantName. In questa modalità uso funzioni locali deterministiche e i dati che hai salvato. Non dichiaro di essere senziente; un modello generativo richiede un motore AI dedicato."
             isGreeting(q) -> "Ciao, sono $assistantName. Posso organizzare attività, conservare appunti e ritrovare informazioni salvate."
