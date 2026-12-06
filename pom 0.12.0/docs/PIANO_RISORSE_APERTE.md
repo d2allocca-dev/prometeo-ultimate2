@@ -7,7 +7,7 @@ I download sono espliciti, limitati al Wi-Fi e salvati nell'area privata dell'ap
 | Risorsa | Uso | Dimensione indicativa | Licenza |
 |---|---|---:|---|
 | Qwen2.5-0.5B-Instruct GGUF Q4_K_M | Modello linguistico locale iniziale | 491 MB | Apache 2.0 |
-| Lista italiana 60.000 parole | Controllo lessicale e suggerimenti | 566 KB | MIT del repository |
+| Lessico Morph-it! derivato | Forme italiane e controllo lessicale | 4,66 MB | CC BY-SA 2.0 / LGPL |
 | Dump Wikipedia italiano | Corpus enciclopedico da consultare offline | Molto grande, variabile | CC BY-SA / GFDL secondo i termini Wikimedia |
 
 ### Modello Qwen
@@ -21,15 +21,18 @@ SHA-256 atteso:
 
 Il modello è Apache 2.0. La presenza del file sul dispositivo non equivale all'attivazione del modello: resta da integrare e testare il runtime llama.cpp Android, il template di chat, i limiti RAM/CPU e la gestione termica. Non si deve dichiarare attiva l'AI locale finché il runtime non supera test reali.
 
-### Lessico italiano
-Repository: https://github.com/napolux/paroleitaliane
+### Lessico Morph-it!
+La risorsa scaricata è `italian_it_it_morphit.txt`, derivata da Morph-it! 0.4.8, lessico morfologico sviluppato da Marco Baroni ed Eros Zanchetta presso l'Università di Bologna. La lista elaborata contiene circa 393.253 forme, incluse molte varianti flesse.
 
-File: `paroleitaliane/60000_parole_italiane.txt`, fissato al commit `2951524b6d5b67986f542937cef16a54af63ff84`.
+Repository della derivazione: https://github.com/FredrikBorgstrom/dict-it-it
 
+File fissato al commit `e276fa3d2b4dc2b994e7862476bb7b403e33ec49`, dimensione 4.660.414 byte.
 Git blob SHA-1 atteso:
-`749d665468746bca5fff3e3a650f04f010c31fcf`
+`5d34e06b5764c3b2423b2e6cde45907a93beaf6c`
 
-Il repository dichiara licenza MIT, ma avverte che la provenienza di alcune liste è variabile/non documentata. Perciò il file è trattato come supporto lessicale comunitario, non come dizionario normativo o fonte enciclopedica autorevole. Il controllo parola nella chat verifica la presenza/prefisso, non fornisce definizioni.
+Attribuzione: Morph-it! di Marco Baroni ed Eros Zanchetta, University of Bologna, SLI-IACOBUCCI Lab; Baroni & Zanchetta (2008), *Morph-it! A free corpus-based morphological resource for the Italian language*. La risorsa derivata è dual-licensed CC BY-SA 2.0 e LGPL; mantenere l'attribuzione e rispettare gli obblighi della licenza scelta. La lista è un lessico morfologico, non un dizionario di definizioni o sinonimi. La lista elaborata normalizza le vocali accentate e privilegia forme alfabetiche.
+
+La ricerca in chat controlla la presenza/prefisso di una forma lessicale e normalizza gli accenti; non genera definizioni semantiche.
 
 ### Enciclopedia
 Catalogo ufficiale dei dump: https://dumps.wikimedia.org/backup-index.html
@@ -37,7 +40,7 @@ Catalogo ufficiale dei dump: https://dumps.wikimedia.org/backup-index.html
 I dump possono occupare molti gigabyte. L'app apre il catalogo ufficiale per consentire una scelta consapevole, invece di scaricare automaticamente un archivio enorme. Rispettare attribuzione, licenza e condizioni di riutilizzo indicate da Wikimedia.
 
 ## Ordine consigliato
-1. Scaricare prima il lessico italiano (meno di 1 MB).
+1. Scaricare prima il lessico Morph-it! (circa 4,66 MB).
 2. Scaricare il modello Qwen solo con spazio libero sufficiente (almeno 1,5 GB consigliati per file e margine di elaborazione).
 3. Scegliere un dump enciclopedico solo dopo aver verificato dimensione, spazio, rete e licenza.
 4. Integrare successivamente il runtime LLM e un motore di ricerca indicizzato per i testi enciclopedici.
