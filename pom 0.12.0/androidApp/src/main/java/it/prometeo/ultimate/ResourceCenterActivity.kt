@@ -106,7 +106,7 @@ class ResourceCenterActivity : ComponentActivity() {
                                 Button(onClick = { enqueue(model) }, modifier = Modifier.fillMaxWidth()) { Text("Scarica modello linguistico") }
                             }
                         }
-                        OutlinedButton(onClick = { confirmQueue = true }, modifier = Modifier.fillMaxWidth()) { Text("Avvia coda consigliata (vocabolario + modello)") }
+                        OutlinedButton(onClick = { confirmQueue = true }, modifier = Modifier.fillMaxWidth()) { Text("Avvia coda consigliata (lessico + dizionario + modello)") }
                         HorizontalDivider()
                         Text("Enciclopedia italiana", style = MaterialTheme.typography.titleMedium)
                         Text("I dump ufficiali di Wikipedia sono gratuiti ma molto grandi e hanno licenze CC BY-SA/GFDL con obblighi di attribuzione. Per evitare download di decine di GB non richiesti, apri il catalogo ufficiale e scegli il dump adatto.")
